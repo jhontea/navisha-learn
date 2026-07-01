@@ -25,19 +25,13 @@ echo "========================================="
 # ── Nginx config ──────────────────────────────────────────
 echo "[1/4] Configuring nginx..."
 
+# Remove default site biar tidak override
+sudo rm -f /etc/nginx/sites-enabled/default
+
 sudo tee /etc/nginx/sites-available/$NGINX_SITE > /dev/null <<NGINX
 server {
     listen 80;
     server_name $NGINX_SITE;
-    return 301 https://\$host\$request_uri;
-}
-
-server {
-    listen 443 ssl http2;
-    server_name $NGINX_SITE;
-
-    ssl_certificate     /etc/letsencrypt/live/$NGINX_SITE/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/$NGINX_SITE/privkey.pem;
 
     location /api/ {
         proxy_pass http://127.0.0.1:9200;
@@ -87,3 +81,12 @@ docker logs navisha-learn-backend --tail 5 2>&1 || true
 echo ""
 echo "--- Frontend logs (tail 5) ---"
 docker logs navisha-learn-frontend --tail 5 2>&1 || true
+
+# ── SSL via Certbot ──────────────────────────────────────
+if [ ! -f "/etc/letsencrypt/live/$NGINX_SITE/fullchain.pem" ]; then
+  echo ""
+  echo "========================================="
+  echo "  SSL cert not found. Run certbot:"
+  echo "    sudo certbot --nginx -d $NGINX_SITE"
+  echo "========================================="
+fi

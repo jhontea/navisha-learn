@@ -35,36 +35,22 @@
 
 ## Nginx Config
 
-File: `/etc/nginx/sites-available/learn.navisha.cloud`
+Script deploy akan generate config ini dan disable default site:
 
 ```nginx
 server {
     listen 80;
     server_name learn.navisha.cloud;
-    return 301 https://$host$request_uri;
-}
 
-server {
-    listen 443 ssl http2;
-    server_name learn.navisha.cloud;
-
-    ssl_certificate     /etc/letsencrypt/live/learn.navisha.cloud/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/learn.navisha.cloud/privkey.pem;
-
-    # Proxy API langsung ke backend (tanpa lewat frontend)
     location /api/ {
         proxy_pass http://127.0.0.1:9200;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        # Timeout panjang untuk LLM endpoint (max 300s)
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;
     }
 
-    # Frontend
     location / {
         proxy_pass http://127.0.0.1:3050;
         proxy_set_header Host $host;
@@ -75,11 +61,10 @@ server {
 }
 ```
 
-Aktifkan:
+Setelah deploy, jalankan certbot untuk SSL:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/learn.navisha.cloud /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d learn.navisha.cloud
 ```
 
 ## Environment Variables
