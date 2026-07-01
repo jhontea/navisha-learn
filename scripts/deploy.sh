@@ -25,12 +25,14 @@ echo "========================================="
 # ── Nginx config ──────────────────────────────────────────
 echo "[1/4] Configuring nginx..."
 
-# Remove default site biar tidak override
-sudo rm -f /etc/nginx/sites-enabled/default
+# Hapus semua default site biar tidak override
+sudo rm -f /etc/nginx/sites-enabled/default /etc/nginx/sites-enabled/000-default
+# Hapus conf.d default yang mungkin ada
+sudo rm -f /etc/nginx/conf.d/default.conf
 
 sudo tee /etc/nginx/sites-available/$NGINX_SITE > /dev/null <<NGINX
 server {
-    listen 80;
+    listen 80 default_server;
     server_name $NGINX_SITE;
 
     location /api/ {
