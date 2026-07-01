@@ -15,7 +15,6 @@ cd "$REMOTE_DIR"
 # Cek .env
 if [ ! -f ".env" ]; then
   echo "ERROR: .env not found at $REMOTE_DIR/.env"
-  echo "Copy from local: scp .env ahmadhafizh@103.139.193.21:$REMOTE_DIR/.env"
   exit 1
 fi
 
@@ -24,7 +23,7 @@ echo "  Deploy Navisha Learn"
 echo "========================================="
 
 # ── Nginx config ──────────────────────────────────────────
-echo "[1/3] Configuring nginx..."
+echo "[1/4] Configuring nginx..."
 
 sudo tee /etc/nginx/sites-available/$NGINX_SITE > /dev/null <<NGINX
 server {
@@ -60,19 +59,24 @@ server {
 }
 NGINX
 
-# Enable site if not already enabled
 if [ ! -L "/etc/nginx/sites-enabled/$NGINX_SITE" ]; then
   sudo ln -s "/etc/nginx/sites-available/$NGINX_SITE" "/etc/nginx/sites-enabled/"
 fi
 
 sudo nginx -t && sudo systemctl reload nginx
-echo "  nginx configured."
+echo "  nginx OK"
 
-# ── Docker compose ────────────────────────────────────────
-echo "[2/3] Building and starting containers..."
-docker compose -f docker-compose.yml --env-file .env up -d --build
+# ── Build images satu per satu (biar tidak rebutan CPU/RAM) ──
+echo "[2/4] Building backend image..."
+docker compose -f docker-compose.yml build backend
 
-echo "[3/3] Done!"
+echo "[3/4] Building frontend image..."
+docker compose -f docker-compose.yml build frontend
+
+# ── Start containers (force recreate biar pakai image baru) ──
+echo "[4/4] Starting containers..."
+docker compose -f docker-compose.yml --env-file .env up -d --force-recreate
+
 echo ""
 echo "--- Container status ---"
 docker compose -f docker-compose.yml ps
