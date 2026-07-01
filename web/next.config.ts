@@ -1,19 +1,26 @@
 import type { NextConfig } from "next";
 
-const backendURL = process.env.BACKEND_URL ?? "http://localhost:9200";
+const backendURL = process.env.BACKEND_URL;
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   experimental: {
     optimizePackageImports: ['react-markdown', 'rehype-highlight', 'remark-gfm'],
   },
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${backendURL}/api/:path*`,
-      },
-    ];
-  },
+  ...(backendURL ? {
+    async rewrites() {
+      return [
+        {
+          source: "/api/:path*",
+          destination: `${backendURL}/api/:path*`,
+        },
+      ];
+    },
+  } : {
+    async rewrites() {
+      return [];
+    },
+  }),
   async headers() {
     return [
       {

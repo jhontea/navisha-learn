@@ -1,0 +1,41 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: navisha-learn-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9200:9200"
+    environment:
+      - PORT=9200
+      - LLM_PROVIDER=${LLM_PROVIDER:-deepseek}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DEEPSEEK_MODEL=${DEEPSEEK_MODEL:-deepseek-v4-flash}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+      - GIN_MODE=release
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://learn.navisha.cloud}
+      - CONTENT_DIR=/app/notes
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URL=https://learn.navisha.cloud/api/v1/auth/google/callback
+      - FRONTEND_URL=https://learn.navisha.cloud
+    volumes:
+      - ./notes:/app/notes:ro
+
+  frontend:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE: https://learn.navisha.cloud
+    container_name: navisha-learn-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3050:3000"
+    environment:
+      - NODE_ENV=production
+      - BACKEND_URL=http://backend:9200
+    depends_on:
+      - backend
