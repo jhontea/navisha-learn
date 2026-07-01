@@ -1,0 +1,33 @@
+# Backend
+backend/navisha-server
+backend/navisha-server-*
+backend/*.exe
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+backend/*.log
+backend/coverage.out
+
+# Frontend
+web/.next/
+web/out/
+web/build/
+web/tsconfig.tsbuildinfo
+web/node_modules/
+web/coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
