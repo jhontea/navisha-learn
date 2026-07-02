@@ -1,0 +1,3 @@
+# Ensure LF line endings for lock files and JSON (prevents npm ci failures on Linux CI)
+package-lock.json text eol=lf
+package.json text eol=lf
