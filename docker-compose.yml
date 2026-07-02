@@ -1,5 +1,6 @@
 services:
   backend:
+    image: ghcr.io/jhontea/navisha-learn-backend:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
@@ -25,6 +26,7 @@ services:
       - ./notes:/app/notes:ro
 
   frontend:
+    image: ghcr.io/jhontea/navisha-learn-frontend:latest
     build:
       context: ./web
       dockerfile: Dockerfile
