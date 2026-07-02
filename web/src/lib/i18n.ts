@@ -70,6 +70,10 @@ export const translations = {
       bookAlexXu: "System Design Interview by Alex Xu",
       bookDdia: "Designing Data-Intensive Applications by Martin Kleppmann",
       bookVitillo: "System Design by Francesco Vitillo",
+      backToBooks: "← Kembali ke Daftar Buku",
+      bookAlexXuDesc: "28 chapter system design dari skala zero hingga millions of users.",
+      bookDdiaDesc: "Konsep fundamental distributed systems: replikasi, partitioning, dan consensus.",
+      bookVitilloDesc: "6 chapter tentang scalability, resiliency, dan maintainability.",
     },
 
     // --- Quiz ---
@@ -271,6 +275,10 @@ export const translations = {
       bookAlexXu: "System Design Interview by Alex Xu",
       bookDdia: "Designing Data-Intensive Applications by Martin Kleppmann",
       bookVitillo: "System Design by Francesco Vitillo",
+      backToBooks: "← Back to Book List",
+      bookAlexXuDesc: "28 system design chapters from zero to millions of users.",
+      bookDdiaDesc: "Fundamental distributed systems concepts: replication, partitioning, and consensus.",
+      bookVitilloDesc: "6 chapters on scalability, resiliency, and maintainability.",
     },
 
     // --- Quiz ---

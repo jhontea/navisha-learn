@@ -1,4 +1,4 @@
-# Chapter 16: Proximity Service
+﻿# Chapter 16: Proximity Service
 
 ## Introduction
 A **proximity service** is designed to find nearby locations, such as restaurants, hotels, gas stations, and other businesses. This functionality is used in applications like **Google Maps** and **Yelp** to help users discover places within a defined radius.
@@ -21,7 +21,7 @@ A **proximity service** is designed to find nearby locations, such as restaurant
 - **200 million businesses** in the system.
 - **Search QPS Calculation**:
   - Users make **5 searches per day**.
-  - **Search QPS** = (100M × 5) / 86,400 ≈ **5,000 QPS**.
+  - **Search QPS** = (100M Ã— 5) / 86,400 â **5,000 QPS**.
 
 ---
 
@@ -32,8 +32,8 @@ A **proximity service** is designed to find nearby locations, such as restaurant
 GET /v1/search/nearby
 
 - **Request Parameters**:
-  - `latitude`: User’s location latitude.
-  - `longitude`: User’s location longitude.
+  - `latitude`: Userâ™s location latitude.
+  - `longitude`: Userâ™s location longitude.
   - `radius`: Search radius (default: 5000m).
 
 #### **Business APIs**
@@ -58,7 +58,7 @@ GET /v1/search/nearby
 The system comprises of two parts: Location based service (LBS) and business related service.
 
 <div style="margin-left:3rem">
-    <img src="./images/high-level-design.png" alt="HLD" width="400" />
+    <img src="./images/high-level-design.png" alt="HLD" />
 </div>
 
 - **Location-Based Service (LBS)**: 
@@ -82,7 +82,7 @@ The system comprises of two parts: Location based service (LBS) and business rel
 ### **Option 1: Two-Dimensional Search (Naive Approach)**
 
 <div style="margin-left:3rem">
-    <img src="./images/2d-search.png" alt="2D" width="250" />
+    <img src="./images/2d-search.png" alt="2D" />
 </div>
 
 The most intuitive way is to draw a circle with pre-defined radius and find all the businesses within the circle.
@@ -107,14 +107,14 @@ A potiential improvement is to build index on logitude and latitude columns, alh
   - Tree: Quadtree, Google S2, RTree
 
   <div style="margin-left:3rem">
-    <img src="./images/geospatial-index-types.png" alt="2D" width="500" />
+    <img src="./images/geospatial-index-types.png" alt="2D" />
   </div>
 
 
 ### **Option 2: Evenly Divided Grid**
 
   <div style="margin-left:3rem">
-    <img src="./images/even-grid.png" alt="Even Grid" width="400" />
+    <img src="./images/even-grid.png" alt="Even Grid" />
   </div>
 
 - **Divides the world into fixed-size grids**.
@@ -126,8 +126,8 @@ A potiential improvement is to build index on logitude and latitude columns, alh
 - Repeat this subdivision
 
   <div style="margin-left:3rem">
-    <img src="./images/geohash.png" alt="Geohash" width="300" />
-    <img src="./images/geohash-1.png" alt="Geohash" width="285" />
+    <img src="./images/geohash.png" alt="Geohash" />
+    <img src="./images/geohash-1.png" alt="Geohash" />
   </div>
 
 
@@ -135,13 +135,13 @@ A potiential improvement is to build index on logitude and latitude columns, alh
 - **Hierarchical grid structure** allows for efficient searching.
 - The right precision is chosen by using the minimal geohash length according to the table.
   <div style="margin-left:3rem">
-    <img src="./images/geohash-radius-mapping.png" alt="Geohash Radius" width="400" />
+    <img src="./images/geohash-radius-mapping.png" alt="Geohash Radius" />
   </div>
 - Geohash guarantees that the longer a shared prefix is between two geohashes, the closer they are.
 
 - **Challenges**:
   <div style="margin-left:3rem">
-    <img src="./images/boundary-issue.png" alt="Boundary Issue" width="300" />
+    <img src="./images/boundary-issue.png" alt="Boundary Issue" />
   </div>
 
   - **Boundary issues** (businesses close to grid edges may get excluded).
@@ -156,13 +156,13 @@ A potiential improvement is to build index on logitude and latitude columns, alh
   - The quadtree is an in-memory data structure and it runs on each LBS server and built on server startup time.
 
   <div style="margin-left:3rem">
-    <img src="./images/quadtree.png" alt="Quadtree" width="500" />
+    <img src="./images/quadtree.png" alt="Quadtree" />
   </div>
 
   - The root node is recursively broken down into 4 quadrants until no nodes are left with more than x number of businesses (100 in this case).
 
   <div style="margin-left:3rem">
-    <img src="./images/building-quadtree.png" alt="Building Quadtree" width="500" />
+    <img src="./images/building-quadtree.png" alt="Building Quadtree" />
   </div>
 
 - The quadtree index doen't take too much memory (typically in GBs) and can easily fit in one server.
@@ -170,7 +170,7 @@ A potiential improvement is to build index on logitude and latitude columns, alh
 - **Efficient for k-nearest search queries** (e.g., find the closest gas station).
 
   <div style="margin-left:3rem">
-    <img src="./images/realworld-quadtree.png" alt="Real World Quadtree" width="400" />
+    <img src="./images/realworld-quadtree.png" alt="Real World Quadtree" />
   </div>
 
 #### Operational considerations
@@ -184,8 +184,8 @@ It maps a sphere to a !D index based on Hilbert curve.Two points that are close 
 
 
   <div style="margin-left:3rem">
-    <img src="./images/hilbert-curve.png" alt="Hilbert curve" width="300" />
-    <img src="./images/geofence.png" alt="Geofence" width="355" />
+    <img src="./images/hilbert-curve.png" alt="Hilbert curve" />
+    <img src="./images/geofence.png" alt="Geofence" />
   </div>
 
 - **Divides the earth into small cells using a Hilbert curve**.
@@ -255,7 +255,7 @@ The most obvious cache key choice is the location coordinate, however it has a f
 
 
   <div style="margin-left:3rem">
-    <img src="./images/final-design.png" alt="Final Design" width="500" />
+    <img src="./images/final-design.png" alt="Final Design" />
   </div>
 
 
@@ -286,7 +286,7 @@ This final algorithm looks like this:
 
 6. **Retrieving & Ranking Businesses:**  
    - LBS fetches **full business details** from the **Business Info Redis server**.  
-   - Businesses are **sorted by distance** from the user’s location.  
+   - Businesses are **sorted by distance** from the userâ™s location.  
    - The **ranked results** are sent back to the client.
 
 ## Key Optimizations
@@ -294,7 +294,7 @@ This final algorithm looks like this:
 - **Geohash Indexing**: Ensures efficient spatial queries.  
 - **Caching**: Speeds up lookup and retrieval of business data.  
 
-This method ensures **low-latency, scalable** retrieval of businesses near a user’s location.
+This method ensures **low-latency, scalable** retrieval of businesses near a userâ™s location.
 
 ---
 

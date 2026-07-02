@@ -60,7 +60,22 @@ func Load() *Config {
 		gin.SetMode(mode)
 	}
 
+	current = cfg
+
 	return cfg
+}
+
+// current is the most recently loaded config. Stored so non-cmd packages
+// (handlers, etc.) can read config without threading the value everywhere.
+var current *Config
+
+// Get returns the most recently loaded Config, or a freshly built default
+// if Load hasn't run yet (useful for tests).
+func Get() *Config {
+	if current != nil {
+		return current
+	}
+	return &Config{ContentDir: "../notes"}
 }
 
 func getEnv(key, fallback string) string {

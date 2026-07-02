@@ -32,19 +32,21 @@ Google's MapReduce framework (Dean & Ghemawat, 2004) brought the Unix philosophy
 2. **Shuffle/sort**: The framework groups all values for the same key together (the magic that makes it distributed)
 3. **Reduce phase**: A user-defined reduce function processes each group of values
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F10.%20Batch%20Processing%2Fimages%2Fmapreduce-job.png" alt="MapReduce Job" />
+
 ```
-Map(key, value) → list(key2, value2)
-Reduce(key2, list(value2)) → list(result)
+Map(key, value) ? list(key2, value2)
+Reduce(key2, list(value2)) ? list(result)
 ```
 
 ### Example: Counting URL Visits
 
 ```
 Map: For each log line, emit (URL, 1)
-Reduce: For each URL, sum all the 1s → total count
+Reduce: For each URL, sum all the 1s ? total count
 ```
 
-### Map's输入
+### Map's??
 
 The input to a MapReduce job is a set of files in a distributed filesystem (HDFS, GFS):
 - **HDFS**: Hadoop Distributed File System — files split into large blocks (128MB), replicated across machines
@@ -57,7 +59,7 @@ Complex jobs are composed as pipelines of MapReduce steps, where the output of o
 ### Fault Tolerance
 
 - If a mapper or reducer fails, the framework re-executes it on another machine
-- Intermediate data (mapper output) is materialized to disk → significant I/O overhead
+- Intermediate data (mapper output) is materialized to disk ? significant I/O overhead
 
 ## Beyond MapReduce: Dataflow Engines
 
@@ -71,9 +73,15 @@ MapReduce's materialize-every-step-to-disk approach is very expensive. **Dataflo
 
 ### Join Algorithms in Batch Processing
 
-**Sort-merge join**: Sort both datasets by join key; merge them → efficient on large data
-**Broadcast hash join**: If one dataset is small, broadcast it to all nodes and build a hash table → avoids the shuffle
-**Partitioned hash join**: Both datasets partitioned by the same key → co-partitioned joins
+**Sort-merge join**: Sort both datasets by join key; merge them ? efficient on large data
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F10.%20Batch%20Processing%2Fimages%2Fsort-merge-join.png" alt="Sort-Merge Join" />
+
+**Broadcast hash join**: If one dataset is small, broadcast it to all nodes and build a hash table ? avoids the shuffle
+
+**Partitioned hash join**: Both datasets partitioned by the same key ? co-partitioned joins
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F10.%20Batch%20Processing%2Fimages%2Fuser-activity-join.png" alt="User Activity Join" />
 
 ### Dataflow APIs
 
@@ -101,7 +109,7 @@ Where does the result go?
 
 One common use of batch processing: build a full-text search index:
 - Parse all documents, extract terms
-- Build an inverted index mapping terms → documents
+- Build an inverted index mapping terms ? documents
 - Write the index to the search engine's storage format
 
 ## Key Takeaways

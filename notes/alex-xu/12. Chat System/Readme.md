@@ -1,4 +1,4 @@
-# Chapter 12: Design a Chat System
+﻿# Chapter 12: Design a Chat System
 
 ## Introduction
 A **chat system** supports real-time messaging between users. This chapter focuses on designing a chat app that includes:
@@ -32,7 +32,7 @@ The system targets **50 million daily active users (DAU)** and stores chat histo
 1. **Sender Side:** HTTP for sending messages, leveraging persistent connections for efficiency.
 
       <div style="margin-left:2rem">
-      <img src="./images/basic-design.png" alt="Basic Design" width="500">    
+      <img src="./images/basic-design.png" alt="Basic Design">    
       <div>
 
 2. **Receiver Side:**
@@ -40,27 +40,27 @@ The system targets **50 million daily active users (DAU)** and stores chat histo
       - Client periodically asks the server if there are messages available.
       - Inefficient due to frequent, redundant requests.
 
-         <img src="./images/polling.png" alt="Polling" width="400">    
+         <img src="./images/polling.png" alt="Polling">    
 
    - **Long Polling:** 
       - Keeps the connection open until messages arrive. 
       - Inefficient for inactive users.
 
-         <img src="./images/long-polling.png" alt="Long Polling" width="400">
+         <img src="./images/long-polling.png" alt="Long Polling">
 
    - **WebSocket:** 
       - A bi-directional, persistent connection for real-time communication, chosen for both sending and receiving messages.
       - Uses WebSockets (ws) protocol for sending and recieving messages.
 
-         <img src="./images/websocket.png" alt="Websocket"  width="400" >    
+         <img src="./images/websocket.png" alt="Websocket" >    
    
 ---
 
 ### Components
 
 <div style="margin-left:5rem">
-   <img src="./images/high-level-stateless-arch.png" alt="High Level Architecture" height="350">    
-   <img src="./images/high-level-statefull-arch.png" alt="High Level Architecture" height="350" width="550">
+   <img src="./images/high-level-stateless-arch.png" alt="High Level Architecture">    
+   <img src="./images/high-level-statefull-arch.png" alt="High Level Architecture">
 </div>
 
 1. **Stateless Services:**
@@ -80,7 +80,7 @@ The system targets **50 million daily active users (DAU)** and stores chat histo
 The client maintains a persistent WebSocket connection to a chat server for real-time messaging.
 
 <div style="margin-left:3rem">
-      <img src="./images/high-level-design.png" alt="High Level Design" width="450"> 
+      <img src="./images/high-level-design.png" alt="High Level Design"> 
 </div>
 
 - Chat servers facilitate message sending/receiving.
@@ -103,8 +103,8 @@ Following are the data models for one-to-one chat and group chat.
       - A better approach is to use local sequence number generator. Local means IDs are only unique within a group.
       - The reason why local IDs work is that maintaining message sequence within one-on-one channel or a group channel is sufficient. 
       
-      <img src="./images/one-to-one-chat.png" alt="One to one chat design" width="300">   
-      <img src="./images/group-chat.png" alt="Group chat design" width="300">   
+      <img src="./images/one-to-one-chat.png" alt="One to one chat design">   
+      <img src="./images/group-chat.png" alt="Group chat design">   
 
 
 ## Step 3: Design Deep Dive
@@ -112,7 +112,7 @@ Following are the data models for one-to-one chat and group chat.
 ### Service Discovery
 
 <div style="margin-left:3rem">
-   <img src="./images/zookeeper.png" alt="Zookeeper" width="400">   
+   <img src="./images/zookeeper.png" alt="Zookeeper">   
 </div>
 
 - The primary role of service discovery is to recommend the best chat server for a client based
@@ -135,7 +135,7 @@ on the criteria like geographical location, server capacity.
 #### Group Chat
 
 <div style="margin-left:3rem">
-   <img src="./images/group-chat-flow.png" alt="Group Chat Flow" width="400">  
+   <img src="./images/group-chat-flow.png" alt="Group Chat Flow">  
 </div>
 
 - Messages are copied to individual inboxes for each recipient in the group.
@@ -153,7 +153,7 @@ message ID on the device. Messages that satisfy the following two conditions are
 as news messages:
 
 <div style="margin-left:3rem">
-   <img src="./images/message-synchronization.png" alt="Message Synchronization"  width="400">  
+   <img src="./images/message-synchronization.png" alt="Message Synchronization">  
 </div>
 
 - The recipient ID is equal to the currently logged-in user ID.
@@ -164,7 +164,7 @@ as news messages:
 ### Online Presence
 1. **Heartbeat Mechanism:** 
    <div style="margin-left:3rem">
-      <img src="./images/heartbeat-mechanism.png" alt="Heartbeat Mechanism" width="400"> 
+      <img src="./images/heartbeat-mechanism.png" alt="Heartbeat Mechanism"> 
    </div>
    
    - Clients send periodic heartbeats to presence servers to indicate they are online. 
@@ -175,11 +175,11 @@ as news messages:
 2. **Fanout Model:** 
 
    <div style="margin-left:3rem">
-      <img src="./images/fanout-presence.png" alt="Fanout Presence" width="400"> 
+      <img src="./images/fanout-presence.png" alt="Fanout Presence"> 
    </div>
 
    - Presence updates are pushed to friends using a publish-subscribe model in which each friend pair maintains a channel.
-   - When User A’s online status changes, it publishes the event to three channels, channel A-B, A-C, and A-D. 
+   - When User Aâ™s online status changes, it publishes the event to three channels, channel A-B, A-C, and A-D. 
    - Those three channels are subscribed by User B, C, and D, respectively which get the online status updates.
    - The above design is effective for a small user groups.
 

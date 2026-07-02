@@ -28,6 +28,8 @@ Limitations:
 - **No binary string support**: JSON requires text; binary data must be Base64-encoded (33% overhead)
 - **Schema evolution**: CSV has no schema; XML/JSON have optional schemas but many implementations don't use them
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Fmessagepack-encoding.png" alt="MessagePack Encoding" />
+
 ### Binary Formats
 
 **Thrift and Protocol Buffers (Protobuf)** — Both developed at large scale (Facebook and Google respectively):
@@ -37,12 +39,20 @@ Limitations:
 - Encode data more compactly than JSON/XML
 - Support **field tags** (numeric IDs) that allow schema evolution
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Fthrift-binary-protocol.png" alt="Thrift BinaryProtocol" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Fthrift-compact-protocol.png" alt="Thrift CompactProtocol" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Fprotocol-buffers.png" alt="Protocol Buffers" />
+
 **Apache Avro** — Developed for Hadoop:
 
 - Also uses a schema but doesn't require field tags
 - Supports schema evolution through **reader's schema** vs **writer's schema** resolution
 - Better for dynamically typed data and when schemas change frequently
 - The writer's schema can be embedded in the data or stored separately
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Favro-encoding.png" alt="Avro Encoding" />
 
 ### Key Comparison
 
@@ -65,16 +75,21 @@ Both are typically needed in rolling upgrades where different versions of a serv
 
 ### Protobuf/Thrift Evolution Rules
 
-- **Adding a field**: Give it a new field tag number → old code ignores the new field (forward compat), new code fills default for missing field (backward compat)
-- **Removing a field**: Cannot reuse the field tag number → mark as `reserved` or `deprecated`
-- **Changing a field type**: Possible but risky; some types are compatible (e.g., int32 → int64), others aren't
+- **Adding a field**: Give it a new field tag number ? old code ignores the new field (forward compat), new code fills default for missing field (backward compat)
+- **Removing a field**: Cannot reuse the field tag number ? mark as `reserved` or `deprecated`
+- **Changing a field type**: Possible but risky; some types are compatible (e.g., int32 ? int64), others aren't
 
 ### Avro Evolution Rules
 
 - Avro uses field **names** (not numeric tags) for matching
-- Adding a field with a default → backward compatible
-- Removing a field with a default → forward compatible
+- Adding a field with a default ? backward compatible
+- Removing a field with a default ? forward compatible
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Favro-schema-resolution.png" alt="Avro Schema Resolution" />
+
 - The schema resolution process matches fields by name between writer's and reader's schemas
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F4.%20Encoding%20and%20Evolution%2Fimages%2Fdata-loss-older-version.png" alt="Data Loss with Older Versions" />
 
 ## Modes of Dataflow
 

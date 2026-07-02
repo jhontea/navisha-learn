@@ -1,4 +1,4 @@
-# Chapter 8: Design a URL Shortener
+﻿# Chapter 8: Design a URL Shortener
 
 ## Introduction
 This chapter discusses the design of a URL shortening service like TinyURL. The system's main goals include **URL shortening**, **redirecting**, and **high scalability** to handle large traffic volumes.
@@ -24,17 +24,17 @@ This chapter discusses the design of a URL shortening service like TinyURL. The 
    - Returns: `longURL` for redirection.
 
     <p align="center">
-    <img src="./images/url-redirection.png" alt="URL Redirection" width="600">
+    <img src="./images/url-redirection.png" alt="URL Redirection">
     </p>
 
 ### URL Redirection
-- **301 Redirect:**  A 301 redirect shows that the requested URL is “permanently” moved to the long URL. The browser caches the response, and
+- **301 Redirect:**  A 301 redirect shows that the requested URL is âpermanentlyâ> moved to the long URL. The browser caches the response, and
 subsequent requests for the same URL will not be sent to the URL shortening service.
 - **302 Redirect:** Temporary; useful for analytics like tracking clicks.
 
 ### URL Shortening
 <p align="center">
-    <img src="./images/url-shortening.png" alt="URL Shortening" width="400">
+    <img src="./images/url-shortening.png" alt="URL Shortening">
 </p>
 
 - Use a **hash function** to generate a short URL, mapping long URLs to unique shortened versions.
@@ -53,7 +53,7 @@ Store `<shortURL, longURL>` mappings in a relational database to optimize memory
 - `shortURL`,
 - `longURL`.
 
-    <img src="./images/table-schema.png" alt="Table Schema" width="300">
+    <img src="./images/table-schema.png" alt="Table Schema">
 
 ### Hash Function
 #### 1. Base 62 Conversion:
@@ -64,19 +64,19 @@ Store `<shortURL, longURL>` mappings in a relational database to optimize memory
 
 **Example:**  
 Convert ID `2009215674938` to Base 62:
-- `2009215674938` → `zn9edcu`.
+- `2009215674938` â' `zn9edcu`.
 
 #### 2. Hash + Collision Resolution:
 - Use hash functions like CRC32, MD5, or SHA-1.
 
-    <img src="./images/hash-function.png" alt="Hash Function" width="500">
+    <img src="./images/hash-function.png" alt="Hash Function">
 
 - One approach is to collect the first 7 characters of a hash value; however, this method can lead to hash collisions.
 - To resolve collisions,recursively append a new predefined string until no more collision but this can be expensive.
 - Resolve collisions with **Bloom Filters** for efficient lookup.
 
     <p align="center">
-    <img src="./images/url-lookup.png" alt="URL Lookup" width="500">
+    <img src="./images/url-lookup.png" alt="URL Lookup">
     </p>
 
 ### Comparison
@@ -99,7 +99,7 @@ Convert ID `2009215674938` to Base 62:
 ### URL Shortening Flow
 
 <p align="center">
-    <img src="./images/url-shortening-flow.png" alt="URL Shortening" width="500">
+    <img src="./images/url-shortening-flow.png" alt="URL Shortening">
 </p>
 
 1. Check if `longURL` exists in the database.
@@ -115,7 +115,7 @@ Convert ID `2009215674938` to Base 62:
 
 ### URL Redirecting Flow
 <p align="center">
-    <img src="./images/url-redirecting-flow.png" alt="URL Shortening" width="600">
+    <img src="./images/url-redirecting-flow.png" alt="URL Shortening">
 </p>
 
 1. User clicks a `shortURL`.

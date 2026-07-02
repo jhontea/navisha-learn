@@ -28,14 +28,7 @@
 
 ### Test Pyramid
 
-```
-        /\
-       /  \     E2E Tests (Few)
-      /    \
-     /------\   Integration Tests (Some)
-    /        \
-   /----------\  Unit Tests (Many)
-```
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Ftest-pyramid.png" alt="Test pyramid diagram">
 
 > "As the scope of a test increases, it becomes more brittle, slow and costly."
 
@@ -70,6 +63,14 @@ Define request/response contracts between services:
 - Provider validates it meets contract
 - Good compromise for integration testing
 
+### Practical Considerations
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fsample-system-for-testing.png" alt="Sample system for testing decisions">
+
+### Formal Verification
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fout-of-order-writes.png" alt="Out of order writes in dual-write migration">
+
 ---
 
 ## Continuous Delivery and Deployment
@@ -81,6 +82,8 @@ Define request/response contracts between services:
 - Manual monitoring required
 
 ### CD Pipeline Stages
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fdeployment-stages.png" alt="Deployment pipeline stages">
 
 **1. Review:**
 - Code review
@@ -122,7 +125,99 @@ Define request/response contracts between services:
 
 ---
 
-## Configuration Management
+## Monitoring
+
+### Metrics
+
+Numerical measurements over time:
+- Request rate, error rate, latency (RED metrics)
+- CPU, memory, disk (USE metrics)
+- Business metrics (signups, revenue)
+
+**Aggregation:**
+- Counter (cumulative)
+- Gauge (point-in-time value)
+- Histogram (distribution)
+
+### Logs
+
+Discrete event records:
+- Structured logging (JSON)
+- Correlation IDs (trace requests)
+- Log levels (DEBUG, INFO, WARN, ERROR)
+- Centralized aggregation (ELK, Splunk)
+
+### Traces
+
+Request flow across services:
+- Distributed tracing (Jaeger, Zipkin)
+- Identify bottlenecks
+- Understand dependencies
+- Debug production issues
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Ftrace-example.png" alt="Distributed trace example">
+
+### Service Level Indicators (SLIs)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fsli-example.png" alt="SLI example for availability">
+
+### Service Level Objectives (SLOs)
+
+**SLI (Service Level Indicator):** Metric that matters
+- Example: Request latency, error rate
+
+**SLO (Service Level Objective):** Target for SLI
+- Example: 99% of requests < 200ms
+
+**SLA (Service Level Agreement):** Contract with customers
+- Example: 99.9% uptime or money back
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fslo-exmaple.png" alt="SLO error budget example">
+
+**Error Budget:**
+- Allowed downtime = 100% - SLO
+- 99.9% SLO = 43 minutes/month error budget
+- Spent budget = slow down feature work, focus on reliability
+
+### Dashboards
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F06.%20Maintainability%2Fimages%2Fdashboards-example.png" alt="Dashboard example for system monitoring">
+
+---
+
+## Observability
+
+### Metrics
+
+Numerical measurements over time:
+- Request rate, error rate, latency
+- CPU, memory, disk
+- Business metrics
+
+**Aggregation:**
+- Counter (cumulative)
+- Gauge (point-in-time value)
+- Histogram (distribution)
+
+### Logs
+
+Discrete event records:
+- Structured logging (JSON)
+- Correlation IDs (trace requests)
+- Log levels (DEBUG, INFO, WARN, ERROR)
+- Centralized aggregation (ELK, Splunk)
+
+### Traces
+
+Request flow across services:
+- Distributed tracing (Jaeger, Zipkin)
+- Identify bottlenecks
+- Understand service dependencies
+- Debug production issues
+
+---
+
+## Manageability
 
 ### Configuration Sources
 
@@ -155,93 +250,6 @@ Control feature visibility at runtime without deployment.
 - Remove flags after full rollout
 - Don't let flags accumulate
 - Track flag dependencies
-
----
-
-## Observability
-
-### Metrics
-
-Numerical measurements over time:
-- Request rate, error rate, latency (RED metrics)
-- CPU, memory, disk (USE metrics)
-- Business metrics (signups, revenue)
-
-**Aggregation:**
-- Counter (cumulative)
-- Gauge (point-in-time value)
-- Histogram (distribution)
-
-### Logs
-
-Discrete event records:
-- Structured logging (JSON)
-- Correlation IDs (trace requests)
-- Log levels (DEBUG, INFO, WARN, ERROR)
-- Centralized aggregation (ELK, Splunk)
-
-### Traces
-
-Request flow across services:
-- Distributed tracing (Jaeger, Zipkin)
-- Identify bottlenecks
-- Understand dependencies
-- Debug production issues
-
-### Service Level Objectives (SLOs)
-
-**SLI (Service Level Indicator):** Metric that matters
-- Example: Request latency, error rate
-
-**SLO (Service Level Objective):** Target for SLI
-- Example: 99% of requests < 200ms
-
-**SLA (Service Level Agreement):** Contract with customers
-- Example: 99.9% uptime or money back
-
-**Error Budget:**
-- Allowed downtime = 100% - SLO
-- 99.9% SLO = 43 minutes/month error budget
-- Spent budget = slow down feature work, focus on reliability
-
----
-
-## Incident Management
-
-### On-Call Rotation
-
-**Best practices:**
-- Rotate responsibility across team
-- Clear escalation path
-- Compensate on-call time
-- Post-incident rest time
-
-### Incident Response
-
-**Roles:**
-- **Incident Commander:** Coordinates response
-- **Technical Lead:** Investigates and fixes
-- **Communications:** Updates stakeholders
-
-**Process:**
-1. Detect (automated monitoring)
-2. Respond (page on-call)
-3. Mitigate (stop the bleeding)
-4. Resolve (fix root cause)
-5. Learn (postmortem)
-
-### Blameless Postmortems
-
-**Purpose:** Learn from incidents, not assign blame
-
-**Structure:**
-- Timeline of events
-- Root cause analysis (5 Whys)
-- What went well
-- What went wrong
-- Action items with owners
-
-**Key principle:** Systems fail, humans make mistakes - focus on systemic improvements
 
 ---
 

@@ -49,7 +49,12 @@ availability = uptime / total time
 - Malicious traffic (DDoS)
 
 ### 6. Cascading Failures
-Example: Two replicas at 50% capacity → one fails → remaining one overloaded → total failure
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fcascade-failure-1.png" alt="Cascading failure diagram">
+
+### Managing Risk
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Frisk-matrix.png" alt="Risk matrix for prioritizing faults">
 
 ---
 
@@ -72,10 +77,8 @@ Example: Two replicas at 50% capacity → one fails → remaining one overloaded
 - Close enough for low latency (enables synchronous replication)
 
 **Multi-Region Architecture:**
-- Protection against catastrophic disasters
-- Requires asynchronous replication
-- Expensive to maintain
-- Common driver: Legal compliance (EU data residency)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fdc-replication.png" alt="Datacenter replication across regions">
 
 ---
 
@@ -89,16 +92,22 @@ Named after ship hull compartments - if one floods, others stay intact.
 - 6 instances in 3 partitions = only 33% impact
 - More partitions = smaller blast radius
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fpartitioning.png" alt="Partitioning for fault isolation">
+
 ### Shuffle Sharding
 - Assign instances to multiple "virtual partitions"
 - Users unlikely to share same partition combination
 - Partial overlap = partial (not complete) degradation
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fshuffle-sharding.png" alt="Shuffle sharding diagram">
 
 ### Cellular Architecture
 - Partition entire stack with dependencies into cells
 - Each cell completely independent
 - Gateway routes requests to appropriate cell
 - Scale by adding cells, not growing existing ones
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fazure-storage-cellular-architecture.png" alt="Azure Storage cellular architecture">
 
 ---
 
@@ -121,9 +130,15 @@ delay = min(cap, initial_backoff * 2^attempt)
 delay = random(0, min(cap, initial_backoff * 2^attempt))
 ```
 
-**Retry Amplification Problem:**
-- Request chain where each service retries = exponential load
-- **Solution:** Retry at single level, fail fast at others
+**Retry Storm:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fretry-storm.png" alt="Retry storm diagram">
+
+**Retry Amplification:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fretry-amplification.png" alt="Retry amplification in service chain">
+
+**Solution:** Retry at single level, fail fast at others
 
 ### Circuit Breaker
 Detects long-term degradations and blocks requests until resolved.
@@ -132,6 +147,8 @@ Detects long-term degradations and blocks requests until resolved.
 - **Closed:** All requests pass through
 - **Open:** All requests immediately fail
 - **Half-open:** Limited requests to test recovery
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fcircuit-breaker.png" alt="Circuit breaker state diagram">
 
 **Benefits:**
 - Fast failure (no waiting for timeout)
@@ -150,6 +167,10 @@ Drop low-priority requests when overloaded.
 - Return 503 Service Unavailable
 - Use priority queues (serve high-priority first)
 
+### Load Leveling
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fload-leveling.png" alt="Load leveling with message queue">
+
 ### Rate Limiting
 Limit requests per user/IP to prevent abuse.
 
@@ -158,6 +179,18 @@ Limit requests per user/IP to prevent abuse.
 - **Leaky bucket:** Requests processed at fixed rate
 - **Fixed window:** Count resets at fixed intervals
 - **Sliding window:** More accurate but complex
+
+**Single-process implementation:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fepochs-1m.png" alt="Rate limiting time buckets">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fincrementing-bucket-counter.png" alt="Incrementing bucket counter">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fsliding-window.png" alt="Sliding window rate limiting">
+
+**Distributed implementation:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F05.%20Resiliency%2Fimages%2Fbatch-update.png" alt="Batch update distributed rate limiting">
 
 ### Backpressure
 Downstream service signals upstream to slow down.

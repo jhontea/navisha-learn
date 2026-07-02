@@ -31,9 +31,11 @@ func setupProgressTestDB(t *testing.T) {
 		)`,
 		`CREATE TABLE IF NOT EXISTS user_progress (
 			id           SERIAL PRIMARY KEY,
-			chapter_id   TEXT UNIQUE REFERENCES chapters(id),
+			user_id      TEXT NOT NULL,
+			chapter_id   TEXT NOT NULL REFERENCES chapters(id),
 			completed    SMALLINT DEFAULT 0,
-			completed_at TIMESTAMP
+			completed_at TIMESTAMP,
+			UNIQUE(user_id, chapter_id)
 		)`,
 	}
 
@@ -59,6 +61,8 @@ func setupProgressTestDB(t *testing.T) {
 	database.DB = db
 }
 
+const testUserID = "test-user-1"
+
 func TestProgressRepo_MarkCompleted_NewChapter(t *testing.T) {
 	setupProgressTestDB(t)
 
@@ -68,7 +72,7 @@ func TestProgressRepo_MarkCompleted_NewChapter(t *testing.T) {
 	}
 	defer repo.Close()
 
-	progress, err := repo.MarkCompleted("ch-1")
+	progress, err := repo.MarkCompleted("ch-1", testUserID)
 	if err != nil {
 		t.Fatalf("MarkCompleted failed: %v", err)
 	}
@@ -94,12 +98,12 @@ func TestProgressRepo_MarkCompleted_Idempotent(t *testing.T) {
 	defer repo.Close()
 
 	// Mark completed twice - should not error (upsert)
-	_, err = repo.MarkCompleted("ch-1")
+	_, err = repo.MarkCompleted("ch-1", testUserID)
 	if err != nil {
 		t.Fatalf("first MarkCompleted failed: %v", err)
 	}
 
-	progress, err := repo.MarkCompleted("ch-1")
+	progress, err := repo.MarkCompleted("ch-1", testUserID)
 	if err != nil {
 		t.Fatalf("second MarkCompleted failed: %v", err)
 	}
@@ -110,7 +114,7 @@ func TestProgressRepo_MarkCompleted_Idempotent(t *testing.T) {
 
 	// Verify only one row exists
 	var count int
-	err = database.DB.QueryRow("SELECT COUNT(*) FROM user_progress WHERE chapter_id = $1", "ch-1").Scan(&count)
+	err = database.DB.QueryRow("SELECT COUNT(*) FROM user_progress WHERE chapter_id = $1 AND user_id = $2", "ch-1", testUserID).Scan(&count)
 	if err != nil {
 		t.Fatalf("count query failed: %v", err)
 	}
@@ -141,13 +145,13 @@ func TestProgressRepo_GetAll(t *testing.T) {
 	defer repo.Close()
 
 	for i := 1; i <= 3; i++ {
-		_, err := repo.MarkCompleted(fmt.Sprintf("ch-%d", i))
+		_, err := repo.MarkCompleted(fmt.Sprintf("ch-%d", i), testUserID)
 		if err != nil {
 			t.Fatalf("mark completed %d failed: %v", i, err)
 		}
 	}
 
-	entries, err := repo.GetAll()
+	entries, err := repo.GetAll(testUserID)
 	if err != nil {
 		t.Fatalf("GetAll failed: %v", err)
 	}
@@ -165,7 +169,7 @@ func TestProgressRepo_CompletedCount(t *testing.T) {
 	}
 	defer repo.Close()
 
-	count, err := repo.CompletedCount()
+	count, err := repo.CompletedCount(testUserID)
 	if err != nil {
 		t.Fatalf("CompletedCount failed: %v", err)
 	}
@@ -173,12 +177,12 @@ func TestProgressRepo_CompletedCount(t *testing.T) {
 		t.Errorf("expected 0 completed, got %d", count)
 	}
 
-	_, err = repo.MarkCompleted("ch-1")
+	_, err = repo.MarkCompleted("ch-1", testUserID)
 	if err != nil {
 		t.Fatalf("MarkCompleted failed: %v", err)
 	}
 
-	count, err = repo.CompletedCount()
+	count, err = repo.CompletedCount(testUserID)
 	if err != nil {
 		t.Fatalf("CompletedCount failed: %v", err)
 	}

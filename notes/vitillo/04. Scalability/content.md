@@ -16,6 +16,10 @@ To scale, an application must run without performance degradation. The only long
 - **Partitioning**: Split data into partitions & distribute among nodes
 - **Replication**: Replicate data or functionality across nodes
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fcruder-app.png" alt="Initial CRUDE application architecture">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fcruder-enhanced.png" alt="CRUDE application with functional decomposition">
+
 ---
 
 ## HTTP Caching
@@ -24,10 +28,18 @@ To scale, an application must run without performance degradation. The only long
 - **Static resources** (HTML, CSS, JS): Can be cached aggressively
 - **Dynamic resources** (user profiles, API data): Require careful caching
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fhttp-caching-example.png" alt="HTTP caching example with Cache-Control header">
+
 **Benefits:**
 - Reduces network calls
 - Improves response time
 - Reduces server load
+
+### Reverse Proxies
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fstale-data-not-modified.png" alt="Stale data not modified response">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Freverse-proxy.png" alt="Reverse proxy architecture">
 
 ---
 
@@ -40,6 +52,8 @@ Distributed network of servers that cache content geographically close to users.
 - Reduced load on origin servers
 - Better availability through geographic distribution
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fcdn-example.png" alt="CDN architecture example">
+
 **Use cases:**
 - Static assets (images, CSS, JavaScript)
 - Video streaming
@@ -51,20 +65,42 @@ Distributed network of servers that cache content geographically close to users.
 
 Splitting data across multiple nodes to distribute load.
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fpartition-example.png" alt="Partitioning example with gateway service">
+
 ### Partitioning Strategies
 
 **Range-based**: Partition by key ranges (A-M, N-Z)
 - Simple to implement
 - Risk of hotspots if data not uniformly distributed
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Frange-partitioning.png" alt="Range partitioning diagram">
+
 **Hash-based**: Use hash function to determine partition
 - Better load distribution
 - Makes range queries difficult
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fhash-partitioning.png" alt="Hash partitioning diagram">
 
 **Consistent Hashing**: Minimize data movement when nodes added/removed
 - Nodes and keys mapped to ring
 - Key assigned to first node clockwise on ring
 - Adding/removing node only affects immediate neighbors
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fconsistent-hashing.png" alt="Consistent hashing ring">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fconsistent-hashing-rebalancing.png" alt="Consistent hashing rebalancing when node added">
+
+---
+
+## File Storage
+
+### Blob Storage Architecture
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fas-architecture.png" alt="Azure Storage architecture">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fas-partition-layer.png" alt="Azure Storage partition layer">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fas-partition-manager.png" alt="Azure Storage partition manager">
 
 ---
 
@@ -78,6 +114,14 @@ Distribute incoming requests across multiple servers.
 - **Least Connections**: Send to server with fewest active connections
 - **Least Response Time**: Send to fastest responding server
 - **IP Hash**: Use client IP to determine server (session affinity)
+
+### DNS Load Balancing
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fdns-load-balancing.png" alt="DNS load balancing diagram">
+
+### Network Load Balancing
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fnetwork-load-balancer.png" alt="Network load balancer architecture">
 
 ### Health Checks
 
@@ -106,9 +150,8 @@ Load balancers must detect unhealthy servers:
 ### Replication Patterns
 
 **Single-leader**: One primary handles writes, replicas handle reads
-- Simple to implement
-- Write bottleneck at leader
-- Read scaling via replicas
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fleader-follower-replication.png" alt="Leader-follower replication">
 
 **Multi-leader**: Multiple nodes accept writes
 - Better write performance
@@ -120,23 +163,29 @@ Load balancers must detect unhealthy servers:
 - Requires quorum reads/writes
 - Eventually consistent
 
+### NoSQL Examples
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fdynamodb-table-example-1.png" alt="DynamoDB table example - orders by customer">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fdynamodb-table-example-2.png" alt="DynamoDB table example - multiple entity types">
+
 ---
 
 ## Caching
 
 ### Cache Strategies
 
-**Cache-aside**: Application checks cache first, loads from DB on miss
-- Application controls caching logic
-- Cache failures don't break application
+**Cache-aside (write-through-aside)**: Application checks cache first, loads from DB on miss
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fwrite-aside.png" alt="Write-through-aside cache pattern">
 
 **Write-through**: Write to cache and DB simultaneously
-- Always consistent
-- Higher write latency
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fwrite-through-cache.png" alt="Write-through cache pattern">
 
 **Write-behind**: Write to cache, async write to DB
-- Lower write latency
-- Risk of data loss if cache fails
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fwrite-back-cache.png" alt="Write-back cache pattern">
 
 ### Cache Invalidation
 
@@ -147,11 +196,25 @@ Load balancers must detect unhealthy servers:
 - **Event-based**: Invalidate when data changes
 - **LRU (Least Recently Used)**: Evict least-used items when full
 
+### Local Cache
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Flocal-cache.png" alt="Local in-process cache">
+
+### External Cache
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fexternal-cache.png" alt="External distributed cache">
+
 ---
 
 ## Microservices
 
 Architectural pattern where application is composed of small, independent services.
+
+### Monolithic vs Microservices
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fmonolithic-app.png" alt="Monolithic application architecture">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fmicroservices.png" alt="Microservices architecture">
 
 **Benefits:**
 - Independent deployment
@@ -174,6 +237,10 @@ Infrastructure layer handling service-to-service communication:
 - Metrics and monitoring
 - Access control
 
+### API Gateway
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fapi-gateway.png" alt="API gateway architecture">
+
 ---
 
 ## Control Planes and Data Planes
@@ -187,6 +254,14 @@ Infrastructure layer handling service-to-service communication:
 - Can tolerate higher latency
 - Handles admin operations
 - Updates data plane configuration
+
+**File store as buffer:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Ffile-store-as-buffer.png" alt="File store as buffer between control and data planes">
+
+**Push-based configuration:**
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F04.%20Scalability%2Fimages%2Fcontrol-plane-data-plane.png" alt="Control plane pushing configuration to data plane">
 
 **Separation benefits:**
 - Independent scaling

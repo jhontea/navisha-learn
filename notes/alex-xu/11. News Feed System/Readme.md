@@ -1,7 +1,7 @@
-# Chapter 11: Design a News Feed System
+﻿# Chapter 11: Design a News Feed System
 
 ## Introduction
-A **news feed system** displays a constantly updating list of posts (status updates, photos, videos, and links) from a user’s connections. Examples include Facebook’s news feed, Instagram’s feed, and Twitter’s timeline. This chapter explores the design of a scalable news feed system.
+A **news feed system** displays a constantly updating list of posts (status updates, photos, videos, and links) from a userâ™s connections. Examples include Facebookâ™s news feed, Instagramâ™s feed, and Twitterâ™s timeline. This chapter explores the design of a scalable news feed system.
 
 ---
 
@@ -24,7 +24,7 @@ A **news feed system** displays a constantly updating list of posts (status upda
 
 ### Overview
 The design includes two main flows:
-1. **Feed Publishing:** A user publishes a post, which is written to the database and propagated to their friends’ feeds.
+1. **Feed Publishing:** A user publishes a post, which is written to the database and propagated to their friendsâ™ feeds.
 2. **News Feed Building:** A user retrieves their news feed by aggregating posts from friends in reverse chronological order.
 
 ---
@@ -43,14 +43,14 @@ The design includes two main flows:
 ### Feed Publishing
 
    <div style="margin-left:3rem">
-      <img src="./images/feed-publishing.png" alt="Feed Publishing" width="400">
+      <img src="./images/feed-publishing.png" alt="Feed Publishing">
    </div>
 
 1. **User Interaction:** The user publishes a post via the feed publishing API.
 2. **Load Balancer:** Distributes traffic to web servers.
 3. **Web Servers:** Authenticate requests and redirect to services.
 4. **Post Service:** Stores the post in the database and cache.
-5. **Fanout Service:** Propagates the post to friends’ news feeds in the cache.
+5. **Fanout Service:** Propagates the post to friendsâ™ news feeds in the cache.
 6. **Notification Service:** Sends notifications to friends.
 
 ---
@@ -58,7 +58,7 @@ The design includes two main flows:
 ### News Feed Building
 
    <div style="margin-left:3rem">
-      <img src="./images/news-feed-building.png" alt="News Feed Building" width="400">
+      <img src="./images/news-feed-building.png" alt="News Feed Building">
    </div>
 
 1. **User Interaction:** The user requests their news feed via the retrieval API.
@@ -77,7 +77,7 @@ The design includes two main flows:
    - Enforce rate limits to prevent spam.
 
 2. **Fanout Service:**
-   - **Fanout on Write:** Push posts to friends’ feeds at write time.
+   - **Fanout on Write:** Push posts to friendsâ™ feeds at write time.
      - **Pros:** Real-time updates, fast feed retrieval.
      - **Cons:** Resource-intensive for users with many friends.
    - **Fanout on Read:** Pull posts at read time.
@@ -85,7 +85,7 @@ The design includes two main flows:
      - **Cons:** Slower feed retrieval.
    - **Hybrid Approach:** Use a push model for most users and a pull model for high-connection users (e.g., celebrities).
 
-        <img src="./images/feed-publishing-deep-dive.png" alt="Feed Publishing Deep Dive" width="500">
+        <img src="./images/feed-publishing-deep-dive.png" alt="Feed Publishing Deep Dive">
 
     The **fanout service** works as following:
 
@@ -93,9 +93,9 @@ The design includes two main flows:
     2. **Filter Friends from Cache:** Access user settings in the cache to exclude certain friends (e.g., muted friends or selective sharing preferences).
     3. **Send to Message Queue:** Send the filtered friend list along with the new post ID to a message queue for processing.
     4. **Fanout Workers:** Workers retrieve data from the message queue and update the news feed cache. The cache stores `<post_id, user_id>` mappings instead of full user and post objects to save memory.
-    5. **Store in News Feed Cache:** Append new post IDs to the friends’ news feed cache. A configurable limit ensures that only recent posts are stored, as most users focus on the latest content, keeping cache memory consumption manageable.
+    5. **Store in News Feed Cache:** Append new post IDs to the friendsâ™ news feed cache. A configurable limit ensures that only recent posts are stored, as most users focus on the latest content, keeping cache memory consumption manageable.
 
-        <img src="./images/fanout-service.png" alt="Fanout Service" width="500">
+        <img src="./images/fanout-service.png" alt="Fanout Service">
 
 ## News Feed Retrieval Deep Dive
 
@@ -107,7 +107,7 @@ The cache is divided into five layers:
 4. **Action Cache:** Tracks user actions (likes, replies, shares).
 5. **Counter Cache:** Maintains counts for likes, replies, followers, etc.
 
-    <img src="./images/cache-architecture.png" alt="Cache Architecture" width="500">
+    <img src="./images/cache-architecture.png" alt="Cache Architecture">
 ---
 
 ## Key Optimizations

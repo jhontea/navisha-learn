@@ -2,11 +2,14 @@ package handlers
 
 import (
 	"net/http"
+	"path/filepath"
 	"regexp"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"navisha-learn/internal/auth"
+	"navisha-learn/internal/config"
 	"navisha-learn/internal/repository"
 )
 
@@ -77,4 +80,46 @@ func (h *ChapterHandler) MarkComplete(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": progress})
+}
+
+// imageFilenamePattern: only the basename — no slashes, dots, or NUL.
+var imageFilenamePattern = regexp.MustCompile(`^[A-Za-z0-9_\-\.]{1,128}$`)
+
+// GetImage handles GET /api/v1/chapters/{slug}/images/{filename}
+// It serves a file from <contentDir>/<folderName>/images/<filename>.
+// Whitelisted to a single basename + narrow character set to prevent path traversal.
+func (h *ChapterHandler) GetImage(c *gin.Context) {
+	slug := c.Param("slug")
+	file := c.Param("file")
+	if !slugPattern.MatchString(slug) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid chapter slug", "code": "BAD_REQUEST"})
+		return
+	}
+	if !imageFilenamePattern.MatchString(file) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid filename", "code": "BAD_REQUEST"})
+		return
+	}
+	chapter, err := h.repo.GetBySlug(slug)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch chapter", "code": "DB_ERROR"})
+		return
+	}
+	if chapter == nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Chapter not found", "code": "NOT_FOUND"})
+		return
+	}
+
+	// Build path anchored to contentDir; chapter.FolderName uses forward slashes ("alex-xu/01. Scaling").
+	imagesDir := filepath.Join(config.Get().ContentDir, filepath.FromSlash(chapter.FolderName), "images")
+	absImagesDir, err := filepath.Abs(imagesDir)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to resolve path", "code": "PATH_ERROR"})
+		return
+	}
+	target, err := filepath.Abs(filepath.Join(absImagesDir, file))
+	if err != nil || !strings.HasPrefix(target, absImagesDir+string(filepath.Separator)) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid file path", "code": "BAD_REQUEST"})
+		return
+	}
+	c.File(target)
 }

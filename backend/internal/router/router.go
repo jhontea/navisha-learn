@@ -49,13 +49,14 @@ func Setup(chRepo *repository.ChapterRepo, pRepo *repository.ProgressRepo, qRepo
 	// Auth routes
 	auth.RegisterRoutes(v1)
 
-	// Chapter routes
+	// API v1 group (read access allowed without auth; mutation endpoints also block guests)
 	v1.GET("/chapters", chHandler.ListChapters)
 	v1.GET("/chapters/:slug", chHandler.GetChapter)
-	v1.POST("/chapters/:slug/complete", chHandler.MarkComplete)
+	v1.GET("/chapters/:slug/images/:file", chHandler.GetImage)
+	v1.POST("/chapters/:slug/complete", auth.RequireAuth, chHandler.MarkComplete)
 
-	// Progress routes
-	v1.GET("/progress", pHandler.GetProgress)
+	// Progress routes — scoped to authenticated user
+	v1.GET("/progress", auth.RequireAuth, pHandler.GetProgress)
 
 	// Quiz routes
 	v1.POST("/quiz/start", qHandler.StartQuiz)

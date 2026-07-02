@@ -1,9 +1,10 @@
 // ============================================================
-// Navisha Learn — Header
+// Navisha Learn — Header (hide on scroll down, show on scroll up)
 // ============================================================
 
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useShallow } from "zustand/react/shallow";
 import { useUIStore, useT } from "@/store/uiStore";
@@ -12,7 +13,11 @@ import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 import ThemeToggle from "@/components/shared/ThemeToggle";
 
 export default function Header() {
-  const { toggleSidebar } = useUIStore(useShallow((s) => ({ toggleSidebar: s.toggleSidebar })));
+  const { toggleSidebar, headerHidden, setHeaderHidden } = useUIStore(useShallow((s) => ({
+    toggleSidebar: s.toggleSidebar,
+    headerHidden: s.headerHidden,
+    setHeaderHidden: s.setHeaderHidden,
+  })));
   const { chapters, completedChapters } = useChapterStore(useShallow((s) => ({ chapters: s.chapters, completedChapters: s.completedChapters })));
   const t = useT();
 
@@ -20,8 +25,33 @@ export default function Header() {
   const done = completedChapters.size;
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    const THRESHOLD = 4;
+
+    function onScroll() {
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+      lastY.current = y;
+
+      if (delta < -THRESHOLD) {
+        setHeaderHidden(false);
+      } else if (delta > THRESHOLD) {
+        if (y > 128) setHeaderHidden(true);
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [setHeaderHidden]);
+
   return (
-    <header className="glass-elev sticky top-0 z-40 border-b border-border">
+    <header
+      className={`glass-elev sticky top-0 z-40 border-b border-border transition-transform duration-200 ease-out ${
+        headerHidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="flex h-16 items-center justify-between px-4 lg:px-8">
         {/* Left: mobile toggle + brand */}
         <div className="flex items-center gap-3">

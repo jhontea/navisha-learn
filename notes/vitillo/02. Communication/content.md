@@ -1,4 +1,4 @@
-# Understanding Distributed Systems - Communication
+﻿# Understanding Distributed Systems - Communication
 
 **Book:** Understanding Distributed Systems by Roberto Vitillo  
 **Chapter:** 2 - Communication
@@ -13,6 +13,8 @@ Protocols are arranged in layers, each building on the one below:
 - **Internet layer**: Machine-to-machine transmission with best-effort guarantee (IP protocol)
 - **Transport layer**: Process-to-process transmission (TCP adds reliability to IP)
 - **Application layer**: High-level protocols for applications (HTTP, DNS)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fnetwork-protocols.png" alt="Network protocol stack layers">
 
 ---
 
@@ -29,6 +31,8 @@ TCP provides reliable communication over unreliable IP by:
 
 **Three-way handshake** establishes connections by exchanging starting sequence numbers.
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Ftcp-handshake.png" alt="TCP three-way handshake diagram">
+
 **Key overhead considerations:**
 - Connection setup driven by round-trip time
 - Teardown time when closing connections
@@ -43,14 +47,20 @@ TCP provides reliable communication over unreliable IP by:
 
 Prevents sender from overflowing receiver's buffer. The receive buffer size is communicated back to sender, who uses it to determine when to back-off.
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Ftcp-receive-buffer.png" alt="TCP receive buffer diagram">
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fack-receive-buffer-size.png" alt="ACK receive buffer size communication">
+
 ### Congestion Control
 
 Protects the underlying network using a **congestion window** that specifies total packets that can be in-flight (sent but not acknowledged).
 
 - Starts at system default, adjusts based on network feedback
-- Timeouts/missed packets → decrease window
-- Successful transmissions → increase window
+- Timeouts/missed packets â' decrease window
+- Successful transmissions â' increase window
 - **Key insight**: Slower round trip times yield larger bandwidths. Place servers close to clients.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fcongestion-window.png" alt="TCP congestion window behavior">
 
 ---
 
@@ -72,6 +82,8 @@ TLS provides **encryption, authentication, and integrity** for application-layer
 - Client verifies by following certificate chain up to trusted root CA
 - Browsers have pre-installed list of trusted root CAs
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fcertificate-chain.png" alt="Certificate chain verification diagram">
+
 ### Integrity
 
 Uses **HMACs** (secure hash functions) to detect tampering and corruption.
@@ -91,6 +103,8 @@ DNS is a **distributed, hierarchical, eventually consistent key-value store** ma
 5. Authoritative NS returns IP address
 
 **Caching occurs at every step** based on TTL (time-to-live) values.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fdns-resolution-process.png" alt="DNS resolution process diagram">
 
 ### Static Stability
 
@@ -114,3 +128,5 @@ DNS is a **distributed, hierarchical, eventually consistent key-value store** ma
 
 - **HTTP**: Slower but more adopted (client-to-server)
 - **gRPC**: Faster but not all browsers support (server-to-server)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F02.%20Communication%2Fimages%2Fhttp-request-response-example.png" alt="HTTP request-response example">

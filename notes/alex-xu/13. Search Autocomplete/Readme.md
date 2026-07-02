@@ -1,4 +1,4 @@
-# Chapter 13: Design a Search Autocomplete System
+﻿# Chapter 13: Design a Search Autocomplete System
 
 ## Introduction
 Autocomplete, also known as typeahead or incremental search, provides real-time suggestions to users as they type in search boxes. The system must efficiently deliver top-k relevant and popular suggestions based on historical query data.
@@ -29,13 +29,13 @@ At the high-level, the system is broken down into two services:
     - Real-time processing is not practical for large data sets; however, it is a good starting point
 
 
-2. **Query Service:** Provides the top-k suggestions based on the user’s input.
+2. **Query Service:** Provides the top-k suggestions based on the userâ™s input.
 
 ---
 
 ### Data Gathering Service
 <div style="margin-left:3rem">
-    <img src="./images/data-gathering.png" alt="Data Gathering" width="600">
+    <img src="./images/data-gathering.png" alt="Data Gathering">
 </div>
 
 - Aggregates query data from analytics logs and updates the frequency table.
@@ -46,14 +46,14 @@ At the high-level, the system is broken down into two services:
 
 ### Query Service
 <div style="margin-left:3rem">
-    <img src="./images/frequency-table.png" alt="Frequency Table" width="400">
-    <img src="./images/basic-search-suggestions.png" alt="Search Suggestions" width="360">
+    <img src="./images/frequency-table.png" alt="Frequency Table">
+    <img src="./images/basic-search-suggestions.png" alt="Search Suggestions">
 </div>
 
 - Uses the frequency table from data gathering service.
 - Processes user input and retrieves top-k suggestions from the frequency table using a Trie.
 - Optimized for fast lookups using caching and efficient data structures.
-- For example when a user types “tw” in the search box, the following top 5 searched queries are displayed.
+- For example when a user types âtwâ> in the search box, the following top 5 searched queries are displayed.
 
 
 ---
@@ -69,7 +69,7 @@ The **trie** is a tree-like data structure used to store and retrieve query stri
 
 4. **Steps to get top k most searched queries**
    <div style="margin-left:3rem">
-      <img src="./images/trie-structure.png" alt="Trie Structure" width="500">
+      <img src="./images/trie-structure.png" alt="Trie Structure">
    </div>
 
     - Find the prefix
@@ -80,7 +80,7 @@ The **trie** is a tree-like data structure used to store and retrieve query stri
 3. **Optimizations:**
    - Cache top-k queries at each node to speed up retrieval and avoid traversing the whole trie.
 
-        <img src="./images/cached-trie.png" alt="Cached Trie" width="600">
+        <img src="./images/cached-trie.png" alt="Cached Trie">
 
    - Limit prefix length to reduce search space as users rarely type a loong search query (say 50).
 
@@ -91,7 +91,7 @@ The **trie** is a tree-like data structure used to store and retrieve query stri
 2. **Update:** Rarely updated in real-time; weekly updates replace old data.
 3. **Delete:** 
       <div style="margin-left:3rem">
-         <img src="./images/delete-kv.png" alt="Delete KV" width="500">
+         <img src="./images/delete-kv.png" alt="Delete KV">
       </div>
 
     - Filters remove unwanted or harmful suggestions (e.g., hate speech).
@@ -103,7 +103,7 @@ The **trie** is a tree-like data structure used to store and retrieve query stri
 
 ### Query Processing Flow
 1. **Prefix Search:**
-   - Identify the prefix node corresponding to the user’s input.
+   - Identify the prefix node corresponding to the userâ™s input.
    - Traverse the subtree to collect valid suggestions.
 2. **Top-k Sorting:**
    - Cache top-k suggestions at each node to minimize sorting overhead.
@@ -133,7 +133,7 @@ In the high-level design, whenever a user types a search query, data is updated 
 #### Updated Design
 
 <div style="margin-left:3rem">
-   <img src="./images/data-gathering-flow.png" alt="Updated Data Gathering Flow" width="600">
+   <img src="./images/data-gathering-flow.png" alt="Updated Data Gathering Flow">
 </div>
 
 1. **Analytics Logs:**
@@ -154,7 +154,7 @@ In the high-level design, whenever a user types a search query, data is updated 
             - Every prefix in the trie is mapped to a key in a hash table.
             - Data on each trie node is mapped to a value in a hash table.
 
-                <img src="./images/trie-db.png" alt="Trie DB" width="600">
+                <img src="./images/trie-db.png" alt="Trie DB">
 ---
 
 ### Scalability
@@ -163,7 +163,7 @@ In the high-level design, whenever a user types a search query, data is updated 
    - Further shard within prefixes to balance uneven distributions (e.g., `aa-ag`, `ah-an`).
 2. **Load Balancing:**
    <div style="margin-left:3rem">
-      <img src="./images/sharding.png" alt="Sharding" width="400">
+      <img src="./images/sharding.png" alt="Sharding">
    </div>
 
    - Use a shard map manager to route requests to the appropriate server.

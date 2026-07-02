@@ -1,4 +1,4 @@
-# Understanding Distributed Systems - Introduction
+﻿# Understanding Distributed Systems - Introduction
 
 **Book:** Understanding Distributed Systems by Roberto Vitillo  
 **Chapter:** 1 - Introduction
@@ -30,7 +30,7 @@
 - What happens during temporary network outages?
 - How to prevent man-in-the-middle attacks?
 
-Network libraries abstract these details, but abstractions leak—understanding underlying mechanics is essential.
+Network libraries abstract these details, but abstractions leakâ"understanding underlying mechanics is essential.
 
 ### 2. Coordination
 **Metaphor:** The Two Generals Problem
@@ -44,6 +44,8 @@ Network libraries abstract these details, but abstractions leak—understanding 
 - **Response time** - Time elapsed between sending request and receiving response
 
 **Capacity threshold behavior:** When load reaches certain threshold, throughput degrades.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F01.%20Introduction%2Fimages%2Fapp-capacity.png" alt="App capacity threshold diagram">
 
 **Scaling approaches:**
 - **Vertical (scaling up)** - Buy more expensive hardware (has limits)
@@ -60,6 +62,8 @@ availability = uptime / total time
 **Availability tiers (nines):**
 - **Three nines (99.9%)** - Acceptable for users
 - **Four+ nines (99.99%+)** - Considered highly available
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F01.%20Introduction%2Fimages%2Favailability-nines.png" alt="Availability nines breakdown">
 
 **Mitigation techniques:** Fault isolation, self-healing mechanisms, redundancy
 
@@ -89,7 +93,9 @@ availability = uptime / total time
 - **Sides:** Interfaces defining external system functionalities (database, other services)
 - **Adapters:** Implement technical connection details
 
-**Key principle:** Dependency inversion—technical details depend on business logic, not vice versa. Business logic remains independent of technical implementation details.
+**Key principle:** Dependency inversionâ"technical details depend on business logic, not vice versa. Business logic remains independent of technical implementation details.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FUnderstanding%20Distributed%20Systems%20by%20Roberto%20Vitillo%2F01.%20Introduction%2Fimages%2Fports-and-adapters.png" alt="Ports and adapters architecture diagram">
 
 ---
 

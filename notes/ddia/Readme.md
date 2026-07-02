@@ -1,16 +1,16 @@
-# Designing Data-Intensive Applications
+﻿# Designing Data-Intensive Applications
 
 _by Martin Kleppmann_
 
 ## Overview
 
-This book examines the principles and practical considerations behind data systems — the backbone of modern applications. Rather than focusing on a single tool, it provides a deep understanding of how different data storage, processing, and communication paradigms work, when to use them, and how they fail.
+This book examines the principles and practical considerations behind data systems â" the backbone of modern applications. Rather than focusing on a single tool, it provides a deep understanding of how different data storage, processing, and communication paradigms work, when to use them, and how they fail.
 
 The book is organized into three parts:
 
-1. **Foundations of Data Systems** (Chapters 1–3) — Reliability, scalability, maintainability, data models, query languages, storage engines, and encoding formats.
-2. **Distributed Data** (Chapters 4–9) — Replication, partitioning, transactions, distributed consistency, consensus, and the challenges of distributed systems.
-3. **Derived Data** (Chapters 10–12) — Batch processing, stream processing, and the integration of different data systems.
+1. **Foundations of Data Systems** (Chapters 1â"3) â" Reliability, scalability, maintainability, data models, query languages, storage engines, and encoding formats.
+2. **Distributed Data** (Chapters 4â"9) â" Replication, partitioning, transactions, distributed consistency, consensus, and the challenges of distributed systems.
+3. **Derived Data** (Chapters 10â"12) â" Batch processing, stream processing, and the integration of different data systems.
 
 ## Table of Contents
 

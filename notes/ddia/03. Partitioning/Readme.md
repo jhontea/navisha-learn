@@ -8,11 +8,15 @@ Goals of partitioning:
 - **Even data distribution**: Spread data and query load evenly across nodes
 - **Even load distribution**: Avoid hot spots that overwhelm individual nodes
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Freplication-and-partitioning.png" alt="Replication and Partitioning" />
+
 ## Partitioning by Key Range
 
 - Assign a continuous range of keys to each partition (like encyclopedia volumes: A–B, C–E, etc.)
-- Keys are sorted within each partition → efficient **range queries**
+- Keys are sorted within each partition ? efficient **range queries**
 - **Hot spot risk**: If the key space has a sequential pattern (e.g., timestamps), all writes may go to one partition
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fkey-range-partitioning.png" alt="Key Range Partitioning" />
 
 ### Mitigation
 - Use a prefix per tenant/user to spread load
@@ -27,6 +31,8 @@ Goals of partitioning:
 ### Consistent Hashing
 
 A technique for mapping keys to partitions that minimizes data movement when partitions are added or removed. Each partition is assigned a range of hash values on a "ring." When a new partition is added, it only takes over keys from its immediate neighbors.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fhash-partitioning.png" alt="Hash Partitioning" />
 
 ### Hybrid Approach (Cassandra)
 
@@ -51,14 +57,18 @@ Secondary indexes are much harder to partition than primary keys. Two approaches
 ### Local Indexes (Document-Partitioned)
 
 - Each partition maintains its own secondary index
-- **Write**: Only the partition containing the document needs to be updated → efficient
-- **Read**: Must query **all partitions** (scatter/gather) → slow for reads
+- **Write**: Only the partition containing the document needs to be updated ? efficient
+- **Read**: Must query **all partitions** (scatter/gather) ? slow for reads
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fdocument-partitioned-index.png" alt="Document-Partitioned Index" />
 
 ### Global Indexes (Term-Partitioned)
 
 - Construct a global secondary index, partitioned by the indexed term
-- **Read**: Only need to query the partition containing the index term → efficient
-- **Write**: Must update index entries that may be on different partitions → slower writes and harder to make transactional
+- **Read**: Only need to query the partition containing the index term ? efficient
+- **Write**: Must update index entries that may be on different partitions ? slower writes and harder to make transactional
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fterm-partitioned-index.png" alt="Term-Partitioned Index" />
 
 ## Rebalancing Partitions
 
@@ -66,10 +76,13 @@ As data grows or nodes change, you need to move data between partitions.
 
 ### Strategies
 
-1. **Hash mod N**: Simple but moves almost all data when N changes → terrible
-2. **Fixed number of partitions**: Create many more partitions than nodes; assign multiple partitions per node; when adding a node, steal partitions from existing nodes → **good** (used by Elasticsearch, Riak)
-3. **Dynamic partitioning**: Split partitions when they get too big; merge when too small (like B-tree splits) → **good** (used by HBase, MongoDB)
-4. **Proportional partitioning**: Each node gets a fixed fraction of the key space → **good** (used by Cassandra)
+1. **Hash mod N**: Simple but moves almost all data when N changes ? terrible
+2. **Fixed number of partitions**: Create many more partitions than nodes; assign multiple partitions per node; when adding a node, steal partitions from existing nodes ? **good** (used by Elasticsearch, Riak)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fadding-node-fixed-partitions.png" alt="Adding Node Fixed Partitions" />
+
+3. **Dynamic partitioning**: Split partitions when they get too big; merge when too small (like B-tree splits) ? **good** (used by HBase, MongoDB)
+4. **Proportional partitioning**: Each node gets a fixed fraction of the key space ? **good** (used by Cassandra)
 
 ### Automatic vs Manual Rebalancing
 
@@ -81,13 +94,17 @@ As data grows or nodes change, you need to move data between partitions.
 
 How does a client know which partition to contact?
 
-1. **Client contacts any node**, which forwards the request → extra network hop
-2. **Client contacts a routing tier** (proxy/middleware) that knows the partition map → clean separation
-3. **Client is partition-aware** → most efficient but more complex client code
+1. **Client contacts any node**, which forwards the request ? extra network hop
+2. **Client contacts a routing tier** (proxy/middleware) that knows the partition map ? clean separation
+3. **Client is partition-aware** ? most efficient but more complex client code
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Frequest-routing.png" alt="Request Routing" />
 
 All approaches need a **consistent view** of which node owns which partition. This is typically maintained using:
 - **ZooKeeper** or **etcd** for coordination
 - **Gossip protocol** (used by Cassandra and Dynamo) for peer-to-peer discovery
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F6.%20Partitioning%2Fimages%2Fzookeeper-routing.png" alt="ZooKeeper Routing" />
 
 ## Key Takeaways
 

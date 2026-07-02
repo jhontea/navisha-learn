@@ -65,8 +65,6 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
           markdown={markdown}
           headings={headings}
           title={chapter.title}
-          orderNum={chapter.order_num}
-          folderName={chapter.folder_name}
         />
       </div>
     </div>

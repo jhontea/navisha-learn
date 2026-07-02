@@ -8,7 +8,7 @@ Its basic function is to efficiently match buyers and sellers.
 Major stock exchanges are **NYSE**, **NASDAQ**, among others.
 
 <div style="margin-left:3rem">
-    <img src="./images/world-stock-exchanges.png" alt="world-stock-exchanges" width="500" />
+    <img src="./images/world-stock-exchanges.png" alt="world-stock-exchanges" />
 </div>
 
 ---
@@ -71,25 +71,25 @@ The US market has three tiers of price quotes - L1, L2, L3.
 L1 market data contains best bid/ask prices and quantities:
 
 <div style="margin-left:3rem">
-    <img src="./images/l1-price.png" alt="l1-price" width="500" />
+    <img src="./images/l1-price.png" alt="l1-price" />
 </div>
 
 L2 includes more price levels:
 
 <div style="margin-left:3rem">
-    <img src="./images/l2-price.png" alt="l2-price" width="500" />
+    <img src="./images/l2-price.png" alt="l2-price" />
 </div>
 
 L3 shows levels and queued quantity at each level:
 
 <div style="margin-left:3rem">
-    <img src="./images/l3-price.png" alt="l3-price" width="500" />
+    <img src="./images/l3-price.png" alt="l3-price" />
 </div>
 
 A candlestick shows the market open and close price, as well as the highest and lowest prices in the given interval:
 
 <div style="margin-left:3rem">
-    <img src="./images/candlestick.png" alt="candlestick" width="500" />
+    <img src="./images/candlestick.png" alt="candlestick" />
 </div>
 
 FIX is a protocol for exchanging securities transaction information, used by most vendors. Example securities transaction:
@@ -100,7 +100,7 @@ FIX is a protocol for exchanging securities transaction information, used by mos
 ### **High-level design**
 
 <div style="margin-left:3rem">
-    <img src="./images/high-level-design.png" alt="high-level-design" width="500" />
+    <img src="./images/high-level-design.png" alt="high-level-design" />
 </div>
 
 Trade flow:
@@ -135,7 +135,7 @@ The matching engine is at its heart, also called the cross engine. Primary respo
 Next is the sequencer - it is the key component making the matching engine deterministic by stamping each inbound order and outbound fill with a sequence ID.
 
 <div style="margin-left:3rem">
-    <img src="./images/sequencer.png" alt="sequencer" width="500" />
+    <img src="./images/sequencer.png" alt="sequencer" />
 </div>
 
 We stamp inbound orders and outbound fills for several reasons:
@@ -158,7 +158,7 @@ The main challenge with implementing the order manager is the state transition m
 Finally, the client gateway receives orders from users and sends them to the order manager. Its responsibilities:
 
 <div style="margin-left:3rem">
-    <img src="./images/client-gateway.png" alt="client-gateway" width="500" />
+    <img src="./images/client-gateway.png" alt="client-gateway" />
 </div>
 
 Since the client gateway is on the critical path, it should stay lightweight.
@@ -166,7 +166,7 @@ Since the client gateway is on the critical path, it should stay lightweight.
 There can be multiple client gateways for different clients. Eg a colo engine is a trading engine server, rented by the broker in the exchange's data center:
 
 <div style="margin-left:3rem">
-    <img src="./images/client-gateways.png" alt="client-gateways" width="500" />
+    <img src="./images/client-gateways.png" alt="client-gateways" />
 </div>
 
 #### Market data flow
@@ -175,14 +175,14 @@ The market data publisher receives executions from the matching engine and build
 That data is sent to the data service, which is responsible for showing the aggregated data to subscribers:
 
 <div style="margin-left:3rem">
-    <img src="./images/market-data.png" alt="market-data" width="500" />
+    <img src="./images/market-data.png" alt="market-data" />
 </div>
 
 #### Reporting flow
 The reporter is not on the critical path, but it is an important component nevertheless.
 
 <div style="margin-left:3rem">
-    <img src="./images/reporting-flow.png" alt="reporting-flow" width="500" />
+    <img src="./images/reporting-flow.png" alt="reporting-flow" />
 </div>
 
 It is responsible for trading history, tax reporting, compliance reporting, settlements, etc.
@@ -283,7 +283,7 @@ An order represents an instruction for a buy/sell order. Executions are outbound
 Here's the data model:
 
 <div style="margin-left:3rem">
-    <img src="./images/product-order-execution-data-model.png" alt="product-order-execution-data-model" width="500" />
+    <img src="./images/product-order-execution-data-model.png" alt="product-order-execution-data-model" />
 </div>
 
 We encounter orders and executions in all of our three flows:
@@ -303,7 +303,7 @@ An efficient data structure for this model, needs to satisfy:
 Example order book execution:
 
 <div style="margin-left:3rem">
-    <img src="./images/order-book-execution.png" alt="order-book-execution" width="500" />
+    <img src="./images/order-book-execution.png" alt="order-book-execution" />
 </div>
 
 After fulfilling this large order, the price increases as the bid/ask spread widens.
@@ -336,7 +336,7 @@ For a more efficient implementation, we can use a doubly-linked list instead of 
  * Canceling an order means deleting an order from the order book. We utilize `orderMap` for O(1) lookup and O(1) delete (due to the `Order` having a reference to the previous element in the list).
 
 <div style="margin-left:3rem">
-    <img src="./images/order-book-impl.png" alt="order-book-impl" width="500" />
+    <img src="./images/order-book-impl.png" alt="order-book-impl" />
 </div>
 
 This data structure is also used in the market data services to reconstruct the order book.
@@ -388,13 +388,13 @@ With such a design we can achieve tens of milliseconds end to end latency. We wa
 Hence, we'll put everything on one server and processes are going to communicate via mmap as an event store:
 
 <div style="margin-left:3rem">
-    <img src="./images/mmap-bus.png" alt="mmap-bus" width="500" />
+    <img src="./images/mmap-bus.png" alt="mmap-bus" />
 </div>
 
 Another optimization is using an application loop (while loop executing mission-critical tasks), pinned to the same CPU to avoid context switching:
 
 <div style="margin-left:3rem">
-    <img src="./images/application-loop.png" alt="application-loop" width="500" />
+    <img src="./images/application-loop.png" alt="application-loop" />
 </div>
 
 Another side effect of using an application loop is that there is no lock contention - multiple threads fighting for the same resource.
@@ -409,7 +409,7 @@ Event sourcing is discussed in-depth in the [digital wallet chapter](../chapter2
 In a nutshell, instead of storing current states, we store immutable state transitions:
 
 <div style="margin-left:3rem">
-    <img src="./images/event-sourcing.png" alt="event-sourcing" width="500" />
+    <img src="./images/event-sourcing.png" alt="event-sourcing" />
 </div>
 
  * On the left - traditional schema
@@ -418,7 +418,7 @@ In a nutshell, instead of storing current states, we store immutable state trans
 Here's how our design looks like thus far:
 
 <div style="margin-left:3rem">
-    <img src="./images/design-so-far.png" alt="design-so-far" width="500" />
+    <img src="./images/design-so-far.png" alt="design-so-far" />
 </div>
 
  * external domain interacts with our client gateway using the FIX protocol
@@ -431,7 +431,7 @@ One additional optimizations - all components hold a copy of the order manager, 
 The sequencer in this design, changes to not be an event store, but be a single writer, sequencing events before forwarding them to the event store:
 
 <div style="margin-left:3rem">
-    <img src="./images/sequencer-deep-dive.png" alt="sequencer-deep-dive" width="500" />
+    <img src="./images/sequencer-deep-dive.png" alt="sequencer-deep-dive" />
 </div>
 
 ### **High availability**
@@ -446,7 +446,7 @@ Stateless services such as the client gateway can easily be horizontally scaled 
 For stateful components, we can process inbound events, but not publish outbound events if we're not the leader:
 
 <div style="margin-left:3rem">
-    <img src="./images/leader-election.png" alt="leader-election" width="500" />
+    <img src="./images/leader-election.png" alt="leader-election" />
 </div>
 
 To detect the primary replica being down, we can send heartbeats to detect that its non-functional.
@@ -475,13 +475,13 @@ How to address these:
 Example of how replication works across different servers:
 
 <div style="margin-left:3rem">
-    <img src="./images/replication-across-servers.png" alt="replication-across-servers" width="500" />
+    <img src="./images/replication-across-servers.png" alt="replication-across-servers" />
 </div>
 
 Example leader-election terms:
 
 <div style="margin-left:3rem">
-    <img src="./images/leader-election-terms.png" alt="leader-election-terms" width="500" />
+    <img src="./images/leader-election-terms.png" alt="leader-election-terms" />
 </div>
 
 For details on how Raft works, [check this out](https://thesecretlivesofdata.com/raft/)
@@ -554,7 +554,7 @@ Functional determinism is guaranteed via the sequencer technique we used.
 The actual time when the event happens doesn't matter:
 
 <div style="margin-left:3rem">
-    <img src="./images/determinism.png" alt="determinism" width="500" />
+    <img src="./images/determinism.png" alt="determinism" />
 </div>
 
 Latency determinism is something we have to track. We can calculate it based on monitoring 99 or 99.99 percentile latency.
@@ -567,7 +567,7 @@ The market data publisher receives matched results from the matching engine and 
 We only keep part of the candlesticks as we don't have infinite memory. Clients can choose how much granular info they want. More granular info might require a higher price:
 
 <div style="margin-left:3rem">
-    <img src="./images/market-data-publisher.png" alt="market-data-publisher" width="500" />
+    <img src="./images/market-data-publisher.png" alt="market-data-publisher" />
 </div>
 
 A ring buffer (aka circular buffer) is a fixed-size queue with the head connected to the tail. The space is preallocated to avoid allocations. The data structure is also lock-free.

@@ -38,6 +38,7 @@ interface UIState {
   theme: "light" | "dark";
   toasts: Toast[];
   language: Language;
+  headerHidden: boolean;
 
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
@@ -45,6 +46,7 @@ interface UIState {
   setTheme: (t: "light" | "dark") => void;
   toggleTheme: () => void;
   setLanguage: (lang: Language) => void;
+  setHeaderHidden: (h: boolean) => void;
   addToast: (toast: { type: ToastType; message: string }) => void;
   removeToast: (id: string) => void;
   t: TranslationsWide;
@@ -64,6 +66,7 @@ export const useUIStore = create<UIState>((set, get) => ({
   theme: "light",
   toasts: [],
   language: "id",
+  headerHidden: false,
   t: translations.id,
 
   toggleSidebar: () => set({ sidebarOpen: !get().sidebarOpen }),
@@ -94,6 +97,8 @@ export const useUIStore = create<UIState>((set, get) => ({
     }
     set({ language: lang, t: translations[lang] });
   },
+
+  setHeaderHidden: (hidden: boolean) => set({ headerHidden: hidden }),
 
   addToast: (toast: { type: ToastType; message: string }) => {
     const id = typeof crypto?.randomUUID === "function"

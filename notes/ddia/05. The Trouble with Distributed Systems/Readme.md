@@ -8,6 +8,8 @@ Distributed systems are fundamentally different from single-machine programs bec
 
 The internet (and most datacenter networks) is an **asynchronous packet network**: messages may be lost, delayed, or reordered. There is no guarantee of delivery time.
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F8.%20The%20Trouble%20with%20Distributed%20Systems%2Fimages%2Fnetwork-problems.png" alt="Network Problems" />
+
 ### What Can Go Wrong With a Network Request
 
 1. Request lost (network issue)
@@ -22,11 +24,13 @@ The internet (and most datacenter networks) is an **asynchronous packet network*
 ### Timeouts
 
 Since you can't tell why a request failed, you must use **timeouts** to decide when to give up:
-- Too short → spurious failures during load spikes
-- Too long → slow to detect real failures
+- Too short ? spurious failures during load spikes
+- Too long ? slow to detect real failures
 - **Adaptive timeouts**: Track response time distributions and adjust dynamically (like Phi Accrual Failure Detector)
 
 ### Network Faults in Practice
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F8.%20The%20Trouble%20with%20Distributed%20Systems%2Fimages%2Fnetwork-congestion.png" alt="Network Congestion" />
 
 Network faults are not rare — they happen regularly even in well-managed datacenters. Systems must be designed to tolerate them:
 - **Retry**: Try again; use exponential backoff
@@ -55,6 +59,8 @@ Using wall-clock timestamps for ordering events across nodes is fundamentally fl
 - Two events may appear to happen in the wrong order if the clocks differ
 - Google's TrueTime API (Spanner) explicitly reports **confidence intervals** — the earliest and latest possible time
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F8.%20The%20Trouble%20with%20Distributed%20Systems%2Fimages%2Fclock-skew-lww.png" alt="Clock Skew LWW" />
+
 ### Logical Clocks
 
 - **Lamport timestamps**: Simple counter + node ID — establishes causal ordering, not total ordering
@@ -73,8 +79,13 @@ In a distributed system, you cannot trust any single node — it may be:
 
 To prevent a split-brain scenario where a stale leader accepts writes after a failover:
 - The lock service (e.g., ZooKeeper) issues a **fencing token** — a monotonically increasing number
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F8.%20The%20Trouble%20with%20Distributed%20Systems%2Fimages%2Fincorrect-lock.png" alt="Incorrect Lock" />
+
 - When the new leader acquires the lock, it gets a higher token
 - Storage services reject writes with older tokens
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F8.%20The%20Trouble%20with%20Distributed%20Systems%2Fimages%2Ffencing-tokens.png" alt="Fencing Tokens" />
 
 ### Byzantine Faults
 

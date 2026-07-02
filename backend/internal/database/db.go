@@ -91,8 +91,16 @@ func Migrate() error {
 	}
 	// Migrate existing user_progress
 	DB.Exec(`ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id) ON DELETE CASCADE`)
-	// Drop old single-chapter unique constraint; replaced by (user_id, chapter_id) unique
+	// Drop the old single-column unique constraint on chapter_id (auto-named by Postgres)
+	// so the new composite unique on (user_id, chapter_id) can be created.
+	DB.Exec(`DO $$ BEGIN
+		IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'user_progress_chapter_id_key') THEN
+			ALTER TABLE user_progress DROP CONSTRAINT user_progress_chapter_id_key;
+		END IF;
+	END $$`)
 	DB.Exec(`DROP INDEX IF EXISTS idx_user_progress_chapter_unique`)
+	// Ensure the composite unique index exists for ON CONFLICT(user_id, chapter_id)
+	DB.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_user_progress_user_chapter ON user_progress(user_id, chapter_id)`)
 	if _, err := DB.Exec(`CREATE TABLE IF NOT EXISTS quiz_sessions (
 		id               TEXT PRIMARY KEY,
 		user_id          TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

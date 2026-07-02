@@ -1,4 +1,4 @@
-
+﻿
 # [System Design Interview - An Insider's Guide (Vol 1 and 2)](https://bytebytego.com/courses/system-design-interview)
 These notes are based on the System Design Interview books - [Vol 1 and Vol 2 2nd Ed](https://www.goodreads.com/book/show/54109255-system-design-interview-an-insider-s-guide) 
 
@@ -94,4 +94,4 @@ Check the notes here: https://pagefy.io/system-design/system-design-interview-by
 ### Google Drive
 - [Differential Synchronization](https://neil.fraser.name/writing/sync/)
 - [Differential Synchronization Video](https://www.youtube.com/watch?v=S2Hp_1jqpY8)
-- [How We’ve Scaled Dropbox](https://www.youtube.com/watch?v=PE4gwstWhmc&feature=youtu.be)
+- [How Weâ™ve Scaled Dropbox](https://www.youtube.com/watch?v=PE4gwstWhmc&feature=youtu.be)

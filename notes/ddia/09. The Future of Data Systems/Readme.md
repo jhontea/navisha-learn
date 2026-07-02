@@ -25,7 +25,7 @@ The challenge: how to keep all these systems consistent with each other?
 
 **Approach 1: Dual writes (application-level)**
 - Application writes to both the database and the search index
-- **Problem**: Race conditions, partial failures → inconsistency
+- **Problem**: Race conditions, partial failures ? inconsistency
 
 **Approach 2: Change Data Capture (single source of truth)**
 - Database is the source of truth
@@ -40,6 +40,8 @@ A **derived dataset** is one that can be re-created from other data:
 - **Search indexes**: Derived from source data
 - **Caches**: Derived from authoritative data
 - **ML model predictions**: Derived from training data
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F12.%20The%20Future%20of%20Data%20Systems%2Fimages%2Fwrite-path-read-path.png" alt="Write Path Read Path" />
 
 Derived data systems can be rebuilt from the source — they are **redundant by design** for performance.
 
@@ -87,7 +89,7 @@ Examples:
 ### Uniqueness in Event Sourcing
 
 - Assign each event a **unique ID** (UUID or ULID)
-- Make the log append-only → event IDs are naturally unique
+- Make the log append-only ? event IDs are naturally unique
 - Derived systems check for duplicates using the event ID
 
 ## Ethics and Data Systems

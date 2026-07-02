@@ -241,5 +241,6 @@ html, body {
 .prose blockquote { margin-top: 1.4em; margin-bottom: 1.4em; padding-left: 1em; border-left: 3px solid var(--primary); color: var(--foreground-secondary); }
 .prose table { width: 100%; border-collapse: collapse; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 0.5em 0.9em; }
+.prose img { max-width: 100%; height: auto; width: auto; }
 
 /* line-clamp-2 is built into Tailwind v4 — no custom CSS needed */

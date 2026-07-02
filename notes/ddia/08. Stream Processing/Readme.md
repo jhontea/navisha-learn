@@ -15,7 +15,7 @@ A **stream** is an unbounded, ordered sequence of events. Sources of streams:
 
 ### Messaging Systems
 
-**Producer → Message Broker → Consumer**
+**Producer ? Message Broker ? Consumer**
 
 #### Direct Messaging (No Broker)
 
@@ -39,10 +39,19 @@ Kafka is a distributed, partitioned, replicated commit log:
 - **Topics**: Streams of records
 - **Partitions**: Each topic is split into partitions for parallelism
 - **Consumers**: Part of a consumer group; each partition is read by one consumer
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fload-balancing-fanout.png" alt="Load Balancing Fanout" />
+
 - **Retention**: Messages are retained for a configurable time, not deleted on read
 - **Offsets**: Consumers track their position in each partition — enables reprocessing
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fmessage-redelivery-ordering.png" alt="Message Redelivery Ordering" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fpartitioned-log.png" alt="Partitioned Log" />
+
 ### Change Data Capture (CDC)
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fchange-data-capture.png" alt="Change Data Capture" />
 
 - Capture all row-level changes from a database as a stream
 - The database's replication log IS the stream of changes
@@ -84,12 +93,18 @@ Enrich an event stream with data from a database:
 
 Maintain a materialized view: when the source tables change, update the derived table.
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fdual-writes-race-condition.png" alt="Dual Writes Race Condition" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fstate-and-event-stream.png" alt="State and Event Stream" />
+
 ## Time in Stream Processing
 
 ### Event Time vs Processing Time
 
 - **Event time**: When the event actually occurred
 - **Processing time**: When the stream processor sees the event
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F11.%20Stream%20Processing%2Fimages%2Fprocessing-time-artifacts.png" alt="Processing Time Artifacts" />
 
 These can differ significantly due to:
 - Network delays
@@ -113,7 +128,7 @@ Events that arrive after the watermark has passed their time window:
 Processing events "exactly once" is critical for correctness:
 
 - **At-most-once**: Fire and forget; if processing fails, the event is lost
-- **At-least-once**: Retry on failure; events may be processed multiple times → incorrect counts
+- **At-least-once**: Retry on failure; events may be processed multiple times ? incorrect counts
 - **Exactly-once**: Side effects happen exactly once even with retries
 
 **Implementations**:

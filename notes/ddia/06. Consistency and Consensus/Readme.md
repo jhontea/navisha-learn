@@ -17,6 +17,8 @@ The strongest consistency model — also called **strong consistency** or **atom
 - Once a write is seen by one reader, all subsequent reads must see that value or a later one
 - **Total order** of all operations
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Fnonlinearizable-football.png" alt="Nonlinearizable Football" />
+
 **Linearizability is expensive**: It requires coordination between nodes, limiting availability during network partitions (CAP theorem).
 
 **Use cases**:
@@ -24,14 +26,22 @@ The strongest consistency model — also called **strong consistency** or **atom
 - Unique constraints (e.g., username registration)
 - Cross-channel timing guarantees
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Fcross-channel-race-condition.png" alt="Cross-Channel Race Condition" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Flinearizable-register.png" alt="Linearizable Register" />
+
 ### Causality and Causal Consistency
 
 **Causal consistency** is weaker than linearizability but stronger than eventual consistency:
 - Events that are **causally related** must be seen in order
 - Concurrent events can be seen in any order
-- No coordination needed for concurrent writes → higher availability
+- No coordination needed for concurrent writes ? higher availability
 
 **Capturing causality**: Use **version vectors** or **Lamport timestamps** to track which operations happened-before others.
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Flinearizability-violations.png" alt="Linearizability Violations" />
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Fnonlinearizable-quorum.png" alt="Nonlinearizable Quorum" />
 
 ### Implementing Causal Consistency
 
@@ -45,6 +55,8 @@ The strongest consistency model — also called **strong consistency** or **atom
 
 Used for **atomic commit** across multiple databases/nodes:
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Ftwo-phase-commit.png" alt="Two-Phase Commit" />
+
 1. **Phase 1 (Prepare)**: Coordinator asks all participants "can you commit?"
    - Each participant checks if it can commit and locks the relevant data
 2. **Phase 2 (Commit/Abort)**: If all participants said "yes", coordinator sends "commit"; otherwise "abort"
@@ -52,6 +64,8 @@ Used for **atomic commit** across multiple databases/nodes:
 **Problems**:
 - **Blocking**: If the coordinator crashes after Phase 1, participants are stuck holding locks forever
 - **Not a consensus algorithm**: It ensures atomicity but not fault-tolerance — a crashed participant blocks everyone
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Fcoordinator-failure.png" alt="Coordinator Failure" />
 
 ### Three-Phase Commit (3PC)
 
@@ -79,6 +93,8 @@ A more understandable consensus algorithm (Ongaro & Ousterhout, 2014):
 2. **Log replication**: Leader sends `AppendEntries` RPCs; entries are committed when a majority of followers acknowledge
 3. **Safety**: Election restriction — a candidate can only win if its log is at least as up-to-date as the majority
 
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Flamport-timestamps.png" alt="Lamport Timestamps" />
+
 **Membership changes**: Raft supports joint consensus for configuration changes (adding/removing nodes)
 
 ## ZooKeeper and Similar Services
@@ -93,6 +109,8 @@ Used for:
 - Leader election
 - Service discovery
 - Configuration management
+
+<img src="https://pagefy.io/api/asset?path=%2Fvar%2Ftask%2Fcontent%2FDesigning%20Data-Intensive%20Applications%20by%20Martin%20Kleppmann%2F9.%20Consistency%20and%20Consensus%2Fimages%2Flinearizability-vs-availability.png" alt="Linearizability vs Availability" />
 
 ## Key Takeaways
 

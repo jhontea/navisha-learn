@@ -31,7 +31,6 @@ export default function ContentRenderer({ slug, markdown, onProgressChange }: Co
     if (scrollHeight > 0) {
       const pct = Math.round((scrollTop / scrollHeight) * 100);
       onProgressChange?.(pct);
-      // Throttle store updates to at most once per 300ms
       const now = Date.now();
       if (now - lastUpdateRef.current > 300) {
         lastUpdateRef.current = now;
@@ -58,19 +57,19 @@ export default function ContentRenderer({ slug, markdown, onProgressChange }: Co
     <div className="flex flex-col">
       <div ref={contentRef} className="px-4 py-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
-          <MarkdownRenderer source={markdown} />
+          <MarkdownRenderer source={markdown} slug={slug} />
         </div>
       </div>
 
-      <div className="glass-elev border-t border-border p-4">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-8 lg:px-8">
         <button
           onClick={handleMarkComplete}
           disabled={isCompleted}
           aria-pressed={isCompleted}
-          className={`focus-ring w-full rounded-xl px-4 py-3 text-sm font-bold transition-all ${
+          className={`focus-ring w-full rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
             isCompleted
-              ? "cursor-default bg-success/10 text-success"
-              : "bg-gradient-to-r from-primary to-[#8B5CF6] text-white shadow-[0_8px_24px_rgba(99,102,241,0.30)] hover:shadow-[0_12px_32px_rgba(99,102,241,0.40)] hover:scale-[1.01]"
+              ? "cursor-default border border-success/30 bg-success/5 text-success"
+              : "border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10"
           }`}
         >
           {isCompleted ? (
