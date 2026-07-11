@@ -6,11 +6,13 @@ import (
 	"log"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/PaulSonOfLars/gotgbot/v2"
 	"github.com/PaulSonOfLars/gotgbot/v2/ext"
 	"github.com/PaulSonOfLars/gotgbot/v2/ext/handlers"
+	"github.com/PaulSonOfLars/gotgbot/v2/ext/handlers/filters/message"
 
 	"navisha-learn/internal/correction"
 )
@@ -21,6 +23,8 @@ type Bot struct {
 	disp         *ext.Dispatcher
 	svc          *correction.Service
 	allowedUsers map[int64]bool
+	pending      map[int64]bool // chat_id → waiting for text
+	mu           sync.Mutex
 }
 
 func New(token string, allowedUsers string, svc *correction.Service) (*Bot, error) {
@@ -45,14 +49,14 @@ func New(token string, allowedUsers string, svc *correction.Service) (*Bot, erro
 
 	disp := ext.NewDispatcher(&ext.DispatcherOpts{})
 	updater := ext.NewUpdater(disp, &ext.UpdaterOpts{})
-	return &Bot{bot: b, updater: updater, disp: disp, svc: svc, allowedUsers: allowed}, nil
+	return &Bot{bot: b, updater: updater, disp: disp, svc: svc, allowedUsers: allowed, pending: make(map[int64]bool)}, nil
 }
 
 func (b *Bot) Start() {
 	_, err := b.bot.SetMyCommands([]gotgbot.BotCommand{
 		{Command: "correct", Description: "Correct English text"},
 		{Command: "start", Description: "Show help"},
-	}, &gotgbot.SetMyCommandsOpts{})
+	}, nil)
 	if err != nil {
 		log.Printf("tgbot: setMyCommands failed: %v", err)
 	}
@@ -60,6 +64,7 @@ func (b *Bot) Start() {
 	b.disp.AddHandler(handlers.NewCommand("start", b.onStart()))
 	b.disp.AddHandler(handlers.NewCommand("correct", b.onCorrect()))
 	b.disp.AddHandler(handlers.NewCommand("help", b.onStart()))
+	b.disp.AddHandler(handlers.NewMessage(message.Text, b.onText))
 
 	err = b.updater.StartPolling(b.bot, &ext.PollingOpts{
 		DropPendingUpdates: true,
@@ -98,6 +103,7 @@ func (b *Bot) onStart() handlers.Response {
 		_, err := c.EffectiveMessage.Reply(bot,
 			"Hi! I can help correct your English text.\n\n"+
 				"Usage: /correct &lt;text&gt;\n"+
+				"Or just /correct and I'll ask for the text.\n\n"+
 				"Example: /correct He go to school yesterday",
 			&gotgbot.SendMessageOpts{ParseMode: "HTML"})
 		return err
@@ -111,48 +117,74 @@ func (b *Bot) onCorrect() handlers.Response {
 			return nil
 		}
 
-		args := c.Args() // includes the command as first element
-		var text string
+		args := c.Args()
 		if len(args) > 1 {
-			text = strings.Join(args[1:], " ")
-		}
-		log.Printf("tgbot: /correct from user=%d text=%q", c.EffectiveUser.Id, text)
-		if text == "" {
-			_, err := c.EffectiveMessage.Reply(bot, "Send the text you want corrected, e.g.: /correct He go to school", &gotgbot.SendMessageOpts{})
-			return err
+			text := strings.Join(args[1:], " ")
+			b.doCorrect(bot, c, text)
+			return nil
 		}
 
-		if len(text) < 5 {
-			_, err := c.EffectiveMessage.Reply(bot, "Text too short. Minimum 5 characters.", &gotgbot.SendMessageOpts{})
-			return err
-		}
-		if len(text) > 2000 {
-			_, err := c.EffectiveMessage.Reply(bot, "Text too long. Maximum 2000 characters.", &gotgbot.SendMessageOpts{})
-			return err
-		}
+		b.mu.Lock()
+		b.pending[c.EffectiveChat.Id] = true
+		b.mu.Unlock()
+		_, err := c.EffectiveMessage.Reply(bot, "Send the text you want corrected:", &gotgbot.SendMessageOpts{})
+		return err
+	}
+}
 
-		_, _ = bot.SendChatAction(c.EffectiveChat.Id, "typing", &gotgbot.SendChatActionOpts{})
-
-		ctx, cancel := context.WithTimeout(context.Background(), 310*time.Second)
-		defer cancel()
-
-		result, err := b.svc.Correct(ctx, text, "id")
-		if err != nil {
-			log.Printf("tgbot: correction failed: %v", err)
-			_, replyErr := c.EffectiveMessage.Reply(bot, "Correction service is busy. Please try again.", &gotgbot.SendMessageOpts{})
-			return replyErr
-		}
-
-		parts := FormatCorrectionResult(result)
-		for _, part := range parts {
-			_, err := c.EffectiveMessage.Reply(bot, part, &gotgbot.SendMessageOpts{
-				ParseMode: "HTML",
-			})
-			if err != nil {
-				log.Printf("tgbot: failed to send message: %v", err)
-				break
-			}
-		}
+func (b *Bot) onText(bot *gotgbot.Bot, c *ext.Context) error {
+	chatID := c.EffectiveChat.Id
+	b.mu.Lock()
+	waiting := b.pending[chatID]
+	if waiting {
+		delete(b.pending, chatID)
+	}
+	b.mu.Unlock()
+	if !waiting {
 		return nil
+	}
+	text := c.EffectiveMessage.GetText()
+	b.doCorrect(bot, c, text)
+	return nil
+}
+
+func (b *Bot) doCorrect(bot *gotgbot.Bot, c *ext.Context, text string) {
+	if len(text) < 5 {
+		_, _ = c.EffectiveMessage.Reply(bot, "Text too short. Minimum 5 characters.", &gotgbot.SendMessageOpts{})
+		return
+	}
+	if len(text) > 2000 {
+		_, _ = c.EffectiveMessage.Reply(bot, "Text too long. Maximum 2000 characters.", &gotgbot.SendMessageOpts{})
+		return
+	}
+
+	log.Printf("tgbot: correcting from user=%d text=%q", c.EffectiveUser.Id, text)
+	status, _ := c.EffectiveMessage.Reply(bot, "Processing your correction... This may take up to 5 minutes.", &gotgbot.SendMessageOpts{})
+
+	_, _ = bot.SendChatAction(c.EffectiveChat.Id, "typing", &gotgbot.SendChatActionOpts{})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 310*time.Second)
+	defer cancel()
+
+	result, err := b.svc.Correct(ctx, text, "id")
+	if err != nil {
+		log.Printf("tgbot: correction failed: %v", err)
+		_, _ = c.EffectiveMessage.Reply(bot, "Correction service is busy. Please try again.", &gotgbot.SendMessageOpts{})
+		return
+	}
+
+	if status != nil {
+		_, _ = bot.DeleteMessage(c.EffectiveChat.Id, status.MessageId, nil)
+	}
+
+	parts := FormatCorrectionResult(result)
+	for _, part := range parts {
+		_, err := c.EffectiveMessage.Reply(bot, part, &gotgbot.SendMessageOpts{
+			ParseMode: "HTML",
+		})
+		if err != nil {
+			log.Printf("tgbot: failed to send message: %v", err)
+			break
+		}
 	}
 }
