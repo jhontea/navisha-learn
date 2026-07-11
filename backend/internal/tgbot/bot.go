@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -25,11 +24,7 @@ type Bot struct {
 }
 
 func New(token string, allowedUsers string, svc *correction.Service) (*Bot, error) {
-	b, err := gotgbot.NewBot(token, &gotgbot.BotOpts{
-		BotClient: &gotgbot.BaseBotClient{
-			Client: http.Client{Timeout: 30 * time.Second},
-		},
-	})
+	b, err := gotgbot.NewBot(token, &gotgbot.BotOpts{})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create bot: %w", err)
 	}
