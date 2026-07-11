@@ -16,6 +16,7 @@ import (
 	"navisha-learn/internal/database"
 	appQuiz "navisha-learn/internal/quiz"
 	"navisha-learn/internal/repository"
+	"navisha-learn/internal/tgbot"
 	"navisha-learn/internal/router"
 	openrouter "navisha-learn/pkg/openrouter"
 )
@@ -91,10 +92,22 @@ func main() {
 	correctionSvc := correction.NewService(orClient)
 	correctionRepo := repository.NewCorrectionRepo()
 
-	// 10. Setup router
+	// 10. Start Telegram bot (if token configured)
+	if cfg.TelegramBotToken != "" {
+		bot, err := tgbot.New(cfg.TelegramBotToken, cfg.TelegramAllowedUsers, correctionSvc)
+		if err != nil {
+			log.Printf("WARN: Failed to start Telegram bot: %v", err)
+		} else {
+			log.Println("Starting Telegram bot...")
+			go bot.Start()
+			defer bot.Stop()
+		}
+	}
+
+	// 11. Setup router
 	r := router.Setup(chRepo, pRepo, qRepo, quizSvc, correctionSvc, correctionRepo)
 
-	// 11. Start server with graceful shutdown
+	// 12. Start server with graceful shutdown
 	addr := fmt.Sprintf(":%s", cfg.Port)
 	srv := &http.Server{
 		Addr:         addr,
@@ -113,7 +126,7 @@ func main() {
 		}
 	}()
 
-	// 12. Wait for shutdown signal
+	// 13. Wait for shutdown signal
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	sig := <-quit
