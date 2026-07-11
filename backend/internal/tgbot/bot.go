@@ -49,9 +49,19 @@ func New(token string, allowedUsers string, svc *correction.Service) (*Bot, erro
 }
 
 func (b *Bot) Start() {
-	b.disp.AddHandler(handlers.NewCommand("correct", b.onCorrect()))
+	_, err := b.bot.SetMyCommands([]gotgbot.BotCommand{
+		{Command: "correct", Description: "Correct English text"},
+		{Command: "start", Description: "Show help"},
+	}, &gotgbot.SetMyCommandsOpts{})
+	if err != nil {
+		log.Printf("tgbot: setMyCommands failed: %v", err)
+	}
 
-	err := b.updater.StartPolling(b.bot, &ext.PollingOpts{
+	b.disp.AddHandler(handlers.NewCommand("start", b.onStart()))
+	b.disp.AddHandler(handlers.NewCommand("correct", b.onCorrect()))
+	b.disp.AddHandler(handlers.NewCommand("help", b.onStart()))
+
+	err = b.updater.StartPolling(b.bot, &ext.PollingOpts{
 		DropPendingUpdates: true,
 		GetUpdatesOpts: &gotgbot.GetUpdatesOpts{
 			Timeout: 10,
@@ -80,13 +90,33 @@ func (b *Bot) isAllowed(userID int64) bool {
 	return b.allowedUsers[userID]
 }
 
-func (b *Bot) onCorrect() handlers.Response {
+func (b *Bot) onStart() handlers.Response {
 	return func(bot *gotgbot.Bot, c *ext.Context) error {
 		if !b.isAllowed(c.EffectiveUser.Id) {
 			return nil
 		}
+		_, err := c.EffectiveMessage.Reply(bot,
+			"Hi! I can help correct your English text.\n\n"+
+				"Usage: /correct &lt;text&gt;\n"+
+				"Example: /correct He go to school yesterday",
+			&gotgbot.SendMessageOpts{ParseMode: "HTML"})
+		return err
+	}
+}
 
-		text := strings.Join(c.Args(), " ")
+func (b *Bot) onCorrect() handlers.Response {
+	return func(bot *gotgbot.Bot, c *ext.Context) error {
+		if !b.isAllowed(c.EffectiveUser.Id) {
+			log.Printf("tgbot: unauthorized user %d tried /correct", c.EffectiveUser.Id)
+			return nil
+		}
+
+		args := c.Args() // includes the command as first element
+		var text string
+		if len(args) > 1 {
+			text = strings.Join(args[1:], " ")
+		}
+		log.Printf("tgbot: /correct from user=%d text=%q", c.EffectiveUser.Id, text)
 		if text == "" {
 			_, err := c.EffectiveMessage.Reply(bot, "Send the text you want corrected, e.g.: /correct He go to school", &gotgbot.SendMessageOpts{})
 			return err
