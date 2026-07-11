@@ -24,6 +24,9 @@ type Config struct {
 	GoogleClientSecret string
 	GoogleRedirectURL  string
 	FrontendURL        string
+	// Telegram bot
+	TelegramBotToken      string
+	TelegramAllowedUsers string
 }
 
 // Load reads environment variables and returns a Config.
@@ -41,6 +44,9 @@ func Load() *Config {
 		DeepSeekAPIKey:   os.Getenv("DEEPSEEK_API_KEY"),
 		DeepSeekModel:    getEnv("DEEPSEEK_MODEL", "deepseek-chat"),
 	}
+
+	cfg.TelegramBotToken = os.Getenv("TELEGRAM_BOT_TOKEN")
+	cfg.TelegramAllowedUsers = getEnv("TELEGRAM_ALLOWED_USERS", "")
 
 	switch cfg.LLMProvider {
 	case "deepseek":
