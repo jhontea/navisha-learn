@@ -27,7 +27,7 @@ type Bot struct {
 func New(token string, allowedUsers string, svc *correction.Service) (*Bot, error) {
 	b, err := gotgbot.NewBot(token, &gotgbot.BotOpts{
 		BotClient: &gotgbot.BaseBotClient{
-			Client: http.Client{},
+			Client: http.Client{Timeout: 30 * time.Second},
 		},
 	})
 	if err != nil {
@@ -63,7 +63,8 @@ func (b *Bot) Start() {
 		},
 	})
 	if err != nil {
-		log.Fatalf("tgbot: polling failed: %v", err)
+		log.Printf("tgbot: polling failed: %v", err)
+		return
 	}
 
 	log.Printf("Telegram bot started: @%s", b.bot.User.Username)
