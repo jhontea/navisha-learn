@@ -55,6 +55,9 @@ func (b *Bot) Start() {
 		DropPendingUpdates: true,
 		GetUpdatesOpts: &gotgbot.GetUpdatesOpts{
 			Timeout: 10,
+			RequestOpts: &gotgbot.RequestOpts{
+				Timeout: -1, // no timeout — long poll needs it
+			},
 		},
 	})
 	if err != nil {
